@@ -53,7 +53,9 @@ aside:
     last_push_date: true
     runtime_date: 2026-11-21 16:33:21
   card_announcement:
-    content: 记录后端学习的每一天
+    content: |
+      <strong>近期更新放缓</strong><br>
+      因四六级、期末考与实训临近，未来一个月将暂停重点更新。感谢理解，忙完见。
   card_categories:
     limit: 0
     expand: true

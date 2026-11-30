@@ -2,7 +2,7 @@
 use_abbrlink: true
 title: Hexo + Butterfly 博客从零搭建到 Vercel 上线全记录（含踩坑）
 categories:
-  - 博客建设
+  - 博客更新日志
 tags:
   - Hexo
   - Butterfly

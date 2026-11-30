@@ -50,14 +50,16 @@
       ]
     },
     {
-      name: '博客建设',
-      desc: 'Hexo 与 Butterfly 踩坑记录',
+      name: '博客更新日志',
+      desc: '随笔生活记录与博客技术更新',
       icon: 'fas fa-tools',
       bar: '#6B8BB8',
       chipBg: '#EDF2F8',
       chipText: '#4A6489',
-      url: '/categories/%E5%8D%9A%E5%AE%A2%E5%BB%BA%E8%AE%BE/',
-      chips: []
+      url: '/categories/%E5%8D%9A%E5%AE%A2%E6%9B%B4%E6%96%B0%E6%97%A5%E5%BF%97/',
+      chips: [
+        { name: '随笔', url: '/categories/%E5%8D%9A%E5%AE%A2%E6%9B%B4%E6%96%B0%E6%97%A5%E5%BF%97/%E9%9A%8F%E7%AC%94/' }
+      ]
     }
   ]
 
