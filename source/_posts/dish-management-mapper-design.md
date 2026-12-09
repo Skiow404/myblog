@@ -36,7 +36,7 @@ date: 2026-11-24 22:24:42
 - `@PathVariable`：参数由 URL 里的占位符（Path）而来。
 - `@RequestParam`：参数由 Query 而来。
 
-`@RequestParam` 有两种情况。虽然都是 Query 来源，但对于一般类型和 `List`，用 `@RequestParam` 即可。如果是 DTO（数据传输对象）、POJO（普通 Java 对象），就不需要带注解，因为不写默认按 `@ModelAttribute` 处理。
+`@RequestParam` 有两种情况。虽然都是 Query 来源，但对于一般类型和 `List`，用 `@RequestParam` 即可。如果是 DTO（数据传输对象）、POJO（普通 Java 对象），就不需要带注解，因为不写默认按 `@ModelAttribute` 处理。此处说明较简略，完整规则与异常排查见：{% post_link Spring-MVC-parameter-binding '《Spring MVC 参数绑定：来源、默认值与常见异常》' %}。
 
 ```java
 // 参数来源速记
