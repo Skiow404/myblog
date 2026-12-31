@@ -13,12 +13,17 @@ npm test
 npm run server -- -s -i 127.0.0.1 -p 4180
 ```
 
-先生成再测试。最后一条只提供本机静态预览，改稿后重新生成并刷新。测试包含 16 项主题检查和 3 项发布检查。浏览器脚本独立使用 Playwright，详见主题内说明。其他端口请设置 TIDE_URL。
+先生成再测试。最后一条只提供本机静态预览，改稿后重新生成并刷新。测试涵盖主题、配图和发布检查，以本次输出的通过项和失败项为准。浏览器脚本独立使用 Playwright，详见主题内说明。其他端口请设置 TIDE_URL。
 
 ## 内容
 
+用 blog-editor 撰稿时，先在站外完成校验、实页预览、改稿和按篇授权。不要用 hexo new 把待审稿直接写进正式文章目录。发布只同步已批准的源码和该文专属图片。自动构建由 GitHub main 的变更触发，预览期间只在本机生成。
+
+- 文章可用 tide_highlights 字符串数组标出重点代码行，按完整行内的子串匹配。目录、全文搜索和小节定位依赖二级标题，旧文调整标题前先核对站内引用。
+- 普通图使用本地 PNG、JPG 或 WebP。技术图可在 /img/文章短名/ 下给同名 PNG 配两份可信的 SVG，分别命名为 图名.svg 和 图名-small.svg，根节点提供 viewBox。小屏与桌面自动选版，缺少任一版本时保留 PNG。写清替代文字，检查昼夜配色和手机可读性。请勿把图稿、校验文件或未经审查的 SVG 放进公开目录。
+
 - 新稿放 source/_posts/ 下的独立 Markdown。草稿放 source/_drafts/ 或站外。不要把未来日期当作保密措施，构建配置允许未来文章。仅构建自己审核过的内容。
-- 新文章头部填写 use_abbrlink: true、title、date、description、categories 和 tags。分类采用项目实战、后端筑基、算法或博客更新日志。使用二级标题分节，代码块标明语言。首次构建后核对生成并写回的 abbrlink 以及真实访问路径，把短码随原文一起保存。无短码、冲突或占位分类时暂停发布。
+- 新文章头部填写 use_abbrlink: true、title、date、description、keywords、toc: true、categories 和 tags。分类采用项目实战、后端筑基、算法或博客更新日志。使用二级标题分节，代码块标明语言。首次构建后核对生成并写回的 abbrlink 以及真实访问路径，把短码随原文一起保存。无短码、冲突或占位分类时暂停发布。
 - 修改旧稿时保留日期、短码和已有小节锚点。变更标题后复核首页精选、项目引用、历史链接和搜索定位。插图放 source/img/，只保留可公开的展示副本。
 - themes/tide-signal/_config.yml 管理精选 featured、导语 introductions、阅读提示 readers、标签顺序 promote_tags 和项目 projects。新项目沿用已有字段，项目和小节 id 使用稳定的小写字母、数字、连字符，以字母开头。普通条目可省略 demo。文章引用用 post 短码，anchor 填生成后的实际标题 id。加完直接访问 /projects/ 和详情短链。
 - 更改独立项目或作者信息时同时检查 tools/fallback.cjs 的简版内容和分享摘要。勿把密钥、临时日志、个人目录、真实测试数据、备份放进源码或 public。
