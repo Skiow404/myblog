@@ -78,3 +78,16 @@ for (const [part,rows] of archives) {
     }
   }
 }
+
+
+// Butterfly 5.7.2 does not handle a rejection when the optional Typed CDN is offline.
+// Only patch the known loader in the compatibility copy. Keep the original export intact.
+const subtitle = settings('_config.butterfly.yml').subtitle?.sub?.[0] || author;
+const fallbackText = JSON.stringify(String(subtitle)).replaceAll('<','\\u003c');
+for (const file of files.filter(f => /^(?:page\/\d+\/)?index\.html$/.test(f))) {
+  const output = path.join(base,file);
+  const before = read(output);
+  const after = before.replace(/(btf\.getScript\('[^']*\/typed\.umd\.min\.js'\))\.then\(invoke\)/g,
+    (_,loader) => loader + '.then(invoke, () => { const el = document.getElementById("subtitle"); if (el) el.textContent = '+fallbackText+' })');
+  if (before !== after) fs.writeFileSync(output,after);
+}
