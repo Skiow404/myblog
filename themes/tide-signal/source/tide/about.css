@@ -92,6 +92,8 @@ body:has(#main #skiow-about) .end { margin-top:0 }
 #skiow-about h2.sign svg{width:1.35em;color:var(--sea)}
 #skiow-about .offhours{margin-left:55%;width:38.7%;padding:5.3cqw 0 4.3cqw}
 #skiow-about #skiow-portrait-story strong{color:var(--light);font-weight:600}
+#skiow-about #skiow-portrait-story small{display:block;font-size:.84em;line-height:1.6;margin-top:.4em}
+#skiow-about #skiow-portrait-story small a{color:var(--sea);text-decoration:underline;text-underline-offset:3px}
 #skiow-about #skiow-portrait-story{display:grid}
 #skiow-about #skiow-portrait-story span{grid-area:1/1;min-width:0;opacity:1}
 #skiow-about #skiow-portrait-story [aria-hidden=true]{visibility:hidden;opacity:0}

@@ -1,0 +1,68 @@
+{
+  "Redis.png": {
+    "slug": "redis",
+    "wide": [
+      720,
+      532
+    ],
+    "small": [
+      344,
+      473
+    ]
+  },
+  "JDK.png": {
+    "slug": "jdk",
+    "wide": [
+      720,
+      416
+    ],
+    "small": [
+      344,
+      303
+    ]
+  },
+  "JVM.drawio.png": {
+    "slug": "platform",
+    "wide": [
+      720,
+      485
+    ],
+    "small": [
+      344,
+      347
+    ]
+  },
+  "class.drawio.png": {
+    "slug": "languages",
+    "wide": [
+      720,
+      447
+    ],
+    "small": [
+      344,
+      333
+    ]
+  },
+  "JieShiORBianYi.drawio.png": {
+    "slug": "jit",
+    "wide": [
+      720,
+      518
+    ],
+    "small": [
+      344,
+      407
+    ]
+  },
+  "MoreToMoreAndOneToMore.drawio.png": {
+    "slug": "setmeal",
+    "wide": [
+      720,
+      605
+    ],
+    "small": [
+      344,
+      471
+    ]
+  }
+}

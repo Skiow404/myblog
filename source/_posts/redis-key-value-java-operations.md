@@ -35,7 +35,7 @@ Redis 提供多种数据类型，各自对应不同场景：
 - **Set**：无序不可重复，适合去重、集合运算；
 - **ZSet（有序集合）**：带分数排序，适合排行榜类场景。
 
-![](/img/Redis.png)
+![五种 Redis 存法。username 存单个值，user:1 按字段存信息，news 允许重复，tags 去重，rank 按分数排序。](/img/Redis.png)
 
 ## 三、各类型常用指令
 

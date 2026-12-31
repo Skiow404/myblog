@@ -56,3 +56,18 @@ test('search targets and short links survive a clean generate', () => {
     dom.window.close();
   }
 });
+
+
+test('Butterfly artwork stays in source and is excluded from the Tide export', () => {
+  const legacy = ['Favicon.png', 'avatar.jpg', 'blog-banner.png', 'logo.png'];
+  const published = fs.readdirSync('public', { recursive: true });
+  const refs = published.filter(f => /\.(html|css|js|json|xml|svg)$/i.test(f));
+  for (const name of legacy) {
+    assert.ok(fs.statSync('source/img/' + name).size > 0, name);
+    assert.ok(!published.some(f => f.replaceAll('\\', '/').toLowerCase() === 'img/' + name.toLowerCase()), name);
+  }
+  for (const file of refs) {
+    const content = read('public/' + file).toLowerCase();
+    for (const name of legacy) assert.ok(!content.includes('img/' + name.toLowerCase()), file + ' links to ' + name);
+  }
+});

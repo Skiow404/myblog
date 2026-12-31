@@ -88,8 +88,9 @@ order by create_time desc
 
 一种套餐分类底下有具体的套餐；一种菜品分类底下有具体的菜品。
 
-关系图解如下:
-![](/img/MoreToMoreAndOneToMore.drawio.png)
+比如，A 餐里有春卷和煎饺，B 餐里有煎饺和烧卖。煎饺在菜品表里只有一条记录，那它分别属于哪份套餐，记在哪儿？
+
+![示例中 A 餐和 B 餐的编号是 21 和 22。两份套餐都有编号为 7 的煎饺，所以关联表 setmeal_dish 里要记两条关系。](/img/MoreToMoreAndOneToMore.drawio.png)
 
 新增具体套餐功能实现还涉及三个子功能：
 

@@ -56,3 +56,11 @@ hexo.extend.filter.register('after_generate', () => {
     urls.map(url => '  <url><loc>'+url+'</loc></url>').join('\n') + '\n</urlset>\n');
   hexo.route.set('robots.txt', 'User-agent: *\nAllow: /\nSitemap: '+hexo.config.url+'/sitemap.xml\n');
 });
+
+// These files still ship with Butterfly. The Tide theme and current posts do not reference them.
+// Before linking a legacy file from a new article, move it out of this exclusion list.
+hexo.extend.filter.register('after_generate', () => {
+  for (const file of ['img/Favicon.png','img/avatar.jpg','img/blog-banner.png','img/logo.png']) {
+    hexo.route.remove(file);
+  }
+});

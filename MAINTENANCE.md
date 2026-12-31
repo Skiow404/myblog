@@ -4,7 +4,7 @@
 
 ## 本机开始
 
-使用支持递归 readdir 和 node:test 的现代 Node。RC1 实测 Node 26.13.1、npm 11.20.0。先确认 package-lock.json 来自可信版本。
+使用支持递归 readdir 和 node:test 的现代 Node。RC2 实测 Node 26.13.1、npm 11.20.0。先确认 package-lock.json 来自可信版本。
 
 ```sh
 npm ci
@@ -30,3 +30,12 @@ npm run server -- -s -i 127.0.0.1 -p 4180
 发布前核对实际托管项目、域名、生产分支、根目录、Node 版本、锁文件安装、构建命令 npm run build 和产物 public。确认备份及可用回退版本，再整合经过验收的源码。只做快进或审核后的正常合并，禁止强推。发布后复测根路径、历史短链、搜索、分页、项目和关于页。
 
 需要保留后续文章时，在最新源码的全新副本运行 npm ci 和 npm run build:butterfly。不要复用旧 public 或 db.json。兼容页保留项目内容和文章入口，全文搜索、分节和演示会降级。仅当没有后续内容时才可直接选用事先核对过的旧站快照。在新的干净副本用同一份最新内容执行默认构建和测试，即可恢复潮汐信号。切勿覆盖工作树或对共享历史执行回退重写。
+
+
+## 插图和旧版素材
+
+潮汐主题在生成时排除 source/img 中的 avatar.jpg、blog-banner.png、Favicon.png、logo.png。保留四个源文件供 Butterfly 回退使用。新增文章不要直接引用它们，发布时使用全新的 public 目录，防止旧文件残留。日常更新文章只需正常构建。
+
+六张技术配图的绘制代码保存在 tools/diagrams.cjs。图稿修改后在单独安装好 Playwright 和浏览器的开发环境中运行 node tools/diagrams.cjs --png。可通过 EDGE_PATH 指定浏览器。连同尺寸表 themes/tide-signal/diagrams.json、主题下的 source/tide/figures 和 source/img 中对应的 PNG 一起验收。普通构建直接读取已保存的文件，无需临时安装绘图工具。
+
+依赖锁中保留了针对 htmlparser2 和 jsdom 的定向版本覆盖。升级上游时核实 domutils 和 parse5 的实际版本与兼容性，复核 npm ls --all、npm audit、构建、搜索和回退，不要直接套用强制升级。

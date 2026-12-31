@@ -30,6 +30,8 @@ date: 2026-11-24 21:27:07
 - **JRE**：Java 运行环境，包含 JVM 以及运行 Java 程序所需的环境。
 - **JDK** 提供编译和运行 Java 程序所需的工具，比如 `javac` 和 `java`。
 
+![从用途看，JDK 提供开发工具和运行环境，JRE 包含 JVM 和运行库。](/img/JDK.png)
+
 我把这张包含关系图当作理解三者用途的办法。真去翻不同版本的 JDK 安装目录，未必都能找到一个单独的 `jre` 文件夹。
 
 ## 二、JVM 是什么，解决什么问题
@@ -38,9 +40,7 @@ date: 2026-11-24 21:27:07
 
 JVM 可以理解为运行 Java 字节码的虚拟机。Java 程序并不是直接把源码交给操作系统运行，而是先经过编译得到字节码，再由 JVM 负责执行。这样做的核心价值之一，就是让同一份字节码可以在不同平台上运行。
 
-大致流程如下：
-
-![](/img/JVM.drawio.png)
+![用 javac 把 Hello.java 编译成 Hello.class，同一份字节码可以交给 Windows、macOS 和 Linux 上兼容的 JVM。](/img/JVM.drawio.png)
 
 也就是说，`.java` 源码先被 `javac` 编译为含有字节码的 `.class` 文件，然后由 JVM 针对不同平台的机器，用解释器解释，或者用编译器（JIT）编译成机器码来运行。
 
@@ -48,12 +48,11 @@ JVM 可以理解为运行 Java 字节码的虚拟机。Java 程序并不是直�
 
 ## 三、`.class` 不只属于 Java
 
-从流程往前看，会涉及到 `.class` 文件。这里有一个容易忽略的点：并不是只有 Java 语言可以用 `javac` 把源码编译成 `.class`。
+上图里，`Hello.java` 是交给 `javac` 编译的。要是把同一个例子改用 Kotlin 写，生成 JVM 字节码用的就是 `kotlinc` 了。换了语言和编译器，JVM 读的还是同一种文件格式。
 
-其他不同编程语言，例如 Java、Groovy、Kotlin、JRuby、Clojure 等，也可以通过各自的编译器编译成 `.class` 文件，并最终通过 JVM 在不同平台（Windows、Mac、Linux）上运行。
+![Java、Kotlin 和 Groovy 分别用 javac、kotlinc 和 groovyc 编译，都能生成 class 文件。](/img/class.drawio.png)
 
-图解如下:
-![](/img/class.drawio.png)
+图里折角纸上写的 `CA FE BA BE`，就是 class 文件开头的四个字节。
 
 ## 四、JVM 规范与不同实现
 
@@ -66,17 +65,11 @@ JVM 并不是只有一种。只要满足 JVM 规范，每个公司、组织甚�
 
 ## 五、编译与解释共存
 
-一开始提到的编译和解释，其实是 Java 的一个特点，即**编译与解释共存**。
+`javac` 已经编译过一次了，为什么运行时还有个编译器？
 
-简单理解：
+两次编译出来的东西不一样。`javac` 生成的是字节码。以 HotSpot 为例，方法刚开始可以由解释器执行。如果一段代码经常运行，JIT（即时编译器）可能会把它编译成本机的机器码，后面就能直接执行了。
 
-- **编译型语言**：在运行前整体编译成机器码，再执行。
-- **解释型语言**：运行时逐行解释执行。
-
-Java 先编译成字节码，再由 JVM 解释执行或通过 JIT 编译成机器码执行，因此体现出编译与解释共存的特点。
-
-图解如下:
-![](/img/JieShiORBianYi.drawio.png)
+![HotSpot 可以先解释执行，根据运行信息选择热点方法进行即时编译。有些方法会一直由解释器执行。](/img/JieShiORBianYi.drawio.png)
 
 ## 小结
 

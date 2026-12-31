@@ -33,7 +33,7 @@ const question = title.endsWith('？'); %>
       </div>
     </div>
   </nav>
-  <div class="body-copy"><%- page.content %></div>
+  <div class="body-copy"><%- tide_diagrams(page.content) %></div>
   <footer class="post-end">
     <a class="previous" href="<%= url_for('archives/') %>">← 全部文章</a>
     <a class="next" href="#main">回到开头 ↑</a>

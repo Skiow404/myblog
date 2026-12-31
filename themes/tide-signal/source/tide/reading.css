@@ -68,6 +68,9 @@
 .body-copy strong { color: var(--gold); font-weight: 600 }
 .body-copy strong code { color: inherit }
 .body-copy img { display: block; max-width: 100%; height: auto; margin: 1.4em auto; background: white }
+.body-copy .tide-figure { display:block; max-width:720px; margin:1.45em auto 1.65em; border-radius:10px; overflow:hidden }
+.body-copy .tide-figure img { width:100%; margin:0; background:transparent }
+@media (max-width:610px) { .body-copy .tide-figure { max-width:420px } }
 .body-copy blockquote { margin-inline: 0; padding-left: 1em; border-left: 2px solid var(--accent); color: var(--quiet) }
 .body-copy hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0 }
 .body-copy code { color: var(--code); font: .94em var(--mono); overflow-wrap: anywhere }
