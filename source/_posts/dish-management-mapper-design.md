@@ -1,6 +1,6 @@
 ---
 use_abbrlink: true
-title: 外卖管理：菜品起售停售、Mapper 通用与专用方法及业务校验取舍
+title: 苍穹外卖：停售一道菜，哪些套餐要跟着下架？
 categories:
   - 项目实战
   - 外卖管理系统
@@ -8,9 +8,7 @@ tags:
   - 外卖管理
   - MyBatis
   - Spring Boot
-description: >-
-  整理外卖管理中的 Result 泛型、Spring MVC 参数绑定、菜品起售停售联动套餐、Mapper
-  通用与专用方法设计，以及业务校验该不该加的取舍思考。
+description: 一道菜出现在三份套餐里，其中一份已经下架。停售这道菜，该改哪几行？顺着 DishServiceImpl 读到批量更新的 SQL，再看更新时间和修改人怎么填。
 keywords:
   - 外卖管理
   - Spring MVC
@@ -22,69 +20,87 @@ abbrlink: '68719e01'
 date: 2026-11-24 22:24:42
 ---
 
+假设店里最后一份鸡翅卖完了。单点的鸡翅可以直接停售，可双人餐和儿童餐里也都有鸡翅。还有一份带鸡翅的套餐，店家昨天就下架了。
+
+现在点一下「停售」，**哪几份套餐要跟着改？已经下架的那份，修改人和修改时间也要跟着变吗？**
+
 ## 一、Result 泛型的使用
 
-外卖项目里的零碎知识点之一：返回结果 `Result` 的泛型尽量不要“裸”着用。没有返回的 `data` 就用 `Void`。
+从管理端的 `DishController` 往里看，先遇到返回值 `Result<Void>`。这个接口只回操作结果，不用再带一份菜品详情回来，泛型里的 `Void` 就够了。
 
-这样类型表达更明确，也避免后续维护时对返回内容产生歧义。
+```java
+@PostMapping("/status/{status}")
+public Result<Void> updateStatus(
+        @PathVariable Integer status,
+        @RequestParam Long id) {
+    dishService.startOrStop(status, id);
+    cleanCache("dish_*");
+    return Result.success();
+}
+```
+
+这里省略了日志。真正改菜品和套餐的是 `startOrStop`，它返回后，Controller 才清理菜品缓存。
 
 ## 二、Spring MVC 参数绑定
 
-对于 Spring MVC 的参数绑定：
+假设鸡翅的菜品 ID 是 42，这次请求可以写成 `POST /admin/dish/status/0?id=42`。
 
-- `@RequestBody`：参数从 JSON Body 而来。
-- `@PathVariable`：参数由 URL 里的占位符（Path）而来。
-- `@RequestParam`：参数由 Query 而来。
+- 路径里的 `0` 表示停售，交给 `@PathVariable Integer status`。
+- 问号后的 `42` 是菜品 ID，交给 `@RequestParam Long id`。
 
-`@RequestParam` 有两种情况。虽然都是 Query 来源，但对于一般类型和 `List`，用 `@RequestParam` 即可。如果是 DTO（数据传输对象）、POJO（普通 Java 对象），就不需要带注解，因为不写默认按 `@ModelAttribute` 处理。此处说明较简略，完整规则与异常排查见：{% post_link Spring-MVC-parameter-binding '《Spring MVC 参数绑定：来源、默认值与常见异常》' %}。
-
-```java
-// 参数来源速记
-// @RequestBody   -> JSON Body
-// @PathVariable -> URL 占位符
-// @RequestParam  -> Query；一般类型和 List 用它
-// DTO / POJO     -> 不写注解，默认按 @ModelAttribute
-```
+到这里，手上只有**菜品 ID**。哪几份套餐里有鸡翅，前端没传，还得从关联表里找。参数绑定的其他例子我放在了{% post_link Spring-MVC-parameter-binding '这篇笔记' %}里。
 
 ## 三、菜品起售停售与套餐联动
 
-业务逻辑上，菜品的启用禁用业务有一个联动点：禁用一个菜品，那么套餐里包含这个菜品的套餐就应该同时被禁用。
+我一开始想，能不能直接用套餐原有的 `update`？
 
-所以还要写根据菜品 id 批量停用相关套餐的逻辑。数据库里刚好有 `setmeal_dish` 关系表，也就是子表，可以用来关联。
+翻到 `SetmealMapper.xml`，它的条件是 `where id = #{id}`。这里的 `id` 指套餐 ID。把鸡翅的 42 填进去，找的就成了编号为 42 的套餐。
 
-一开始想这种特殊单一功能的方法能不能用 `setmeal` 的 `update` 替代。思考后发现，`setmeal` 的 `update` 只能根据套餐的 id 更改一个数据的启用禁用状态，无法完成按菜品 id 批量停用关联套餐。
+`DishServiceImpl.startOrStop` 在检查过状态和菜品是否存在之后，先更新菜品。下面是接着往下走的几行。
+
+```java
+dishMapper.update(dish);
+if (StatusConstant.DISABLE.equals(status)) {
+    Long uid = BaseContext.getCurrentId();
+    setmealDishMapper.stopByDishId(id, uid);
+}
+```
+
+只有停售才走这条分支。后来鸡翅有货了，重新起售鸡翅也不会顺手把套餐全打开。店家昨天主动下架的那一份，光看鸡翅有没有货，哪知道它该不该卖呢？
 
 ## 四、Mapper 设计的通用与专用
 
-总结一下 Mapper 设计的通用与专用：如果 `where` 之后不是主键、有子查询、会影响多行数据，这三个条件任一成立，就应该用一个专用的方法。
+要复用原来的 `update`，得先找出套餐 ID，再挨个更新。我这份代码里，`stopByDishId` 直接把「含有这道菜」写进了更新条件。下面是 `SetmealDishMapper.xml` 里的 SQL，只调整了换行。
 
-并且对于这种专用方法，无法使用我们根据 AOP 思想自定义出的切面做出的 `AutoFill` 注解。因为 AOP 底层原理是反射，而反射只能对对象调用 setter。我们要更新时间与修改人，只能手动自己设置。
-
-这也体现了一个设计取舍：好的抽象不追求 100% 覆盖，覆盖常见场景，特殊场景特殊处理即可。
-
-```java
-// 通用 update：按主键更新单条，适合 AutoFill
-// 专用 update：按菜品 id 批量停用关联套餐，影响多行，需手动设置更新时间/修改人
+```sql
+update setmeal
+set status = 0, update_time = now(), update_user = #{uid}
+where status = 1
+  and id in (
+      select setmeal_id from setmeal_dish where dish_id = #{id}
+  )
 ```
+
+子查询能找出含鸡翅的三份套餐。外面还有个 `status = 1`，所以只有正在卖的双人餐和儿童餐会被改。**已经下架的那份，修改时间和修改人都不会变。**
+
+**为什么这里把时间和操作人写在 SQL 里？**
+
+平时 `setmealMapper.update(setmeal)` 会用到 `@AutoFill`。项目里的 `AutoFillAspect` 取第一个实参，再通过反射找设置更新时间和修改人的方法。可 `stopByDishId(id, uid)` 传进来的是两个 ID，切面拿到的第一个参数是 `Long`，上面哪有 `setUpdateTime`？
+
+这就解释了这条 SQL 为什么自己填两个字段。限制来自我们这个切面取参数的方式，和一次改了几行没有必然关系。这里的反射用来给对象赋值，方法怎样被拦截可以另外看 [Spring AOP 的代理机制](https://docs.spring.io/spring-framework/docs/5.3.22/reference/html/core.html#aop-understanding-aop-proxies)。
 
 ## 五、业务校验的取舍
 
-后来关于判断菜品 id 是否存在、状态是否异常的判断，我能理解判断本身。但我不能理解一个现象：这个业务判断了，其他也可以判断的却没有判断。
+我当时有点不解。都是后台传过来的 ID，怎么有的地方会先查一下存不存在，有的地方拿来就改？
 
-思考后得出一个取舍标准：对于会影响多行数据、爆炸范围大、传输失败会造成一连串损失、不可逆程度高、入口多样性高的业务，判断是有必要的，并且要加 `@Transactional` 注解防止脏数据产生。
+假设两个管理页面都开着，其中一个已经删了菜品，另一个还留着旧列表。操作人能正常登录，页面上的 ID 也确实来自数据库，可它现在还在吗？
 
-相反，对于只是查询或者修改单条数据的业务：
+这里的 Service 会先检查状态值，再调 `dishMapper.getById(id)`。如果已经查不到菜品，就抛业务异常，后面的套餐更新也不用做了。光靠登录校验，回答不了菜品还在不在。
 
-- 爆炸范围小。
-- 传输错误失败只要改一下那条数据值即可，不可逆程度低。
-- 入口多样性不高。
-
-这种业务逻辑可以省去检验，交给内部管理、JWT 和静默无害来兜底：
-
-- 内部管理：id 是从数据库捞出来的，不存在概率低。
-- JWT：令牌拦截。
-- 静默无害：MyBatis 的 `update` 失败数据库不会崩，应用不抛异常，用户看不见报错。
+`startOrStop` 上还有 `@Transactional`。两次更新放在同一个事务里，如果更新套餐时抛出触发回滚的异常，前面的菜品更新也能一起回滚。至于更新影响了 0 行，得另外看它在业务里意味着什么。
 
 ## 小结
 
-今天项目部分的关键有两点：一是菜品禁用要联动停用包含它的套餐，因此需要专用 Mapper 方法，并且不能依赖只能对对象 setter 生效的 AutoFill；二是业务校验不是越多越好，要结合爆炸范围、不可逆程度和入口多样性做取舍，影响多行的关键业务加事务，单条且低风险的业务可以交给内部管理和静默兜底。
+同样是「一行都没改」，我会分开看。点了停售，菜品却已经不存在，应该告诉操作人。菜品还在，只是没有任何在售套餐包含它，套餐表改了 0 行就很正常。
+
+反过来，店家单独点「起售套餐」时，还得[检查里面的菜能不能卖](/2026/11/25/50c4bc3/#三、套餐起售-停售)。

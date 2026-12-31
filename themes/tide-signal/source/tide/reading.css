@@ -1,0 +1,176 @@
+.reading {
+  overflow-anchor: none;
+  display: grid; align-items: start; position: relative;
+  grid-template-columns: minmax(0, 1fr) 24%; column-gap: 6.8%;
+  --code: #96f3df; --literal: #ffda98; --keyword: #d6b5ff; --comment: #a8bcc7;
+  --pad: #0b202c; --focus-row: #103640; --function: #78e6ff;
+  --code-thumb: #508e91;
+  --size: clamp(17px, 1.6vw, 21px);
+}
+[data-tide=day] .reading {
+  --code: #00695e; --literal: #894604; --keyword: #6e36a0; --comment: #456570;
+  --pad: #eef6f6; --focus-row: #d5eeea; --function: #076781;
+  --code-thumb: #548580;
+}
+.reading [hidden] { display: none !important }
+.sr-only { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap }
+.article-head { grid-column: 1 / -1; margin: clamp(32px,3.4vw,56px) 0 clamp(52px,6.3vw,96px) }
+.article-head h1 {
+  max-width: 87%; margin-top: .33em; font-size: clamp(39px,4.6vw,68px);
+  letter-spacing: -.045em; line-height: 1.26; text-wrap: balance;
+}
+.article-head .byline { font-size: clamp(15px,1.34vw,19px); font-weight: 600 }
+.article-head time { font-weight: 400 }
+.ribbon {
+  position: absolute; top: 0; right: 4.4%; width: clamp(32px,3.2vw,48px); aspect-ratio: .36;
+  display: flex; align-items: flex-end; justify-content: center; padding-bottom: 1.9em;
+  font: bold clamp(14px,1.3vw,19px) var(--mono); font-variant-numeric: tabular-nums;
+  color: #062031; background: linear-gradient(90deg,#d8a761,#ffdb8e 65%,#ffd07d);
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);
+}
+.chapters { position: sticky; top: 36px; grid-area: 2 / 2; max-height: calc(100vh - 64px); overflow: auto; color: var(--quiet); padding: 4px }
+.toc-head, .sizes { display: flex; align-items: center; justify-content: space-between; gap: .3em }
+.toc-head h2 { font-size: clamp(18px,1.63vw,23px) }
+.mode { color: var(--accent); font-size: 14px; min-height: 36px }
+.mode:hover { text-decoration: underline; text-underline-offset: .25em }
+.open-toc { display: none }
+.toc { color: var(--quiet); margin: 1.1em 0 1.9em 6px; padding-left: 19px; font-size: clamp(15px,1.38vw,18px); list-style: none; border-left: 1px dashed var(--line) }
+.toc-item { position: relative; line-height: 1.55 }
+.toc-item + .toc-item { margin-top: 1.12em }
+.toc-link::before {
+  content: ""; width: 5px; height: 5px; border: 1px solid var(--accent);
+  border-radius: 50%; position: absolute; top: .59em; left: -23px; background: var(--sea);
+}
+.toc-link:is(:hover,:focus-visible,[aria-current])::before { background: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb,var(--accent) 12%,transparent) }
+.toc-link { display: block }
+.toc-link[aria-current] { color: var(--accent); font-weight: 650 }
+.sizes { font-size: 14px; min-height: 55px; border-top: 1px solid var(--line); padding: .5em 0 }
+.sizes span { margin-right: auto }
+.sizes button { font-size: 1.12em; width: 42px; height: 42px; font-weight: 600 }
+.sizes button:last-child { font-size: 1.3em }
+.sizes button:disabled { cursor: default; opacity: .42; color: var(--quiet) }
+.body-copy, .post-end { grid-column: 1; min-width: 0 }
+.body-copy { grid-row: 2; font-size: calc(var(--size) + var(--zoom, 0px)); line-height: 1.95 }
+.body-copy :is(h2,h3,h4) { margin: 1.65em 0 .75em; color: var(--paper) }
+.body-copy h2 { font-size: 1.38em; text-wrap: pretty; display: block }
+.body-copy h2:focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+.body-copy h2::before { content: attr(data-number); color: var(--accent); font: 600 .74em var(--mono) }
+.body-copy h2[data-number]::before { margin-right: .82em }
+.body-copy h3 { font-size: 1.18em }
+.part { display: flow-root }
+.part > h2:first-child { margin-top: 0 }
+.part:not([hidden]) ~ .part:not([hidden]) { margin-top: 1.1em }
+.body-copy :where(p,blockquote,ol,ul,figure,pre,table,.table-wrap) { margin: 0 0 1.18em }
+.body-copy :where(ol,ul) { padding-left: 1.45em }
+.body-copy :where(ol,ul) :where(ol,ul) { margin-bottom: .35em }
+.body-copy :where(ul,ol) li::marker { color: var(--accent) }
+.body-copy a:not(.headerlink) { color: var(--accent); text-underline-offset: .2em; text-decoration: underline }
+.body-copy strong { color: var(--gold); font-weight: 600 }
+.body-copy strong code { color: inherit }
+.body-copy img { display: block; max-width: 100%; height: auto; margin: 1.4em auto; background: white }
+.body-copy blockquote { margin-inline: 0; padding-left: 1em; border-left: 2px solid var(--accent); color: var(--quiet) }
+.body-copy hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0 }
+.body-copy code { color: var(--code); font: .94em var(--mono); overflow-wrap: anywhere }
+.table-wrap { overflow: auto }
+.body-copy table { border-collapse: collapse }
+.body-copy table:not(.highlight table) { width: 100%; font-size: .87em; line-height: 1.75; color: var(--text); background: var(--sea) }
+.table-wrap table { margin: 0 }
+.body-copy :is(td,th) { text-align: left; padding: .85em .7em; vertical-align: top; border-bottom: 1px solid var(--line); color: var(--text) }
+.body-copy th { background: var(--wash); color: var(--paper) }
+.body-copy tbody tr:nth-child(even) { background: var(--pad) }
+.body-copy tbody tr:hover { background: var(--wash) }
+.body-copy pre, .body-copy .highlight {
+  background: var(--pad); border-radius: 8px; overflow: auto;
+  color: var(--text); font: .825em/1.8 var(--mono); font-variant-ligatures: none; tab-size: 4;
+}
+.body-copy .highlight { border: 1px solid var(--line) }
+.body-copy pre { padding: 1em }
+.highlight table, .highlight pre, .highlight td, .highlight tbody tr:hover {
+  background: transparent; border: 0; margin: 0; padding: 0; overflow: visible; font: inherit;
+}
+.highlight table { margin: .8em }
+.highlight .gutter { color: var(--quiet); text-align: right; user-select: none; padding-right: 1.4em }
+.highlight .gutter pre { color: inherit }
+.highlight :is(.keyword,.built_in,.literal,.meta) { color: var(--keyword) }
+.highlight :is(.type,.title,.function,.attr,.name,.params) { color: var(--function) }
+.highlight :is(.string,.number,.symbol) { color: var(--literal) }
+.highlight .comment { color: var(--comment) }
+.highlight figcaption { display: flex; justify-content: space-between; align-items: center; padding: .3rem 1.05rem .2rem; color: var(--quiet); font-size: 13px }
+.highlight figcaption button { font: 13px/2.6 "Microsoft YaHei", sans-serif }
+.highlight figcaption button::before { content: ''; display: inline-block; width: 8px; height: 9px; border: 1px solid currentColor; border-radius: 2px; box-shadow: -3px -3px 0 -1px var(--pad),-3px -3px 0 0 currentColor; margin-right: .5em }
+.highlight > pre { overflow: auto; padding-bottom: .95em }
+/* Keep the native drag area wider than the visible stroke. Also cover
+   Hexo's original figure before the reader enhances it. */
+@media (forced-colors: none) {
+  @supports selector(::-webkit-scrollbar-thumb:horizontal) {
+    .body-copy :is(pre, .highlight)::-webkit-scrollbar { height: 12px }
+    .body-copy :is(pre, .highlight)::-webkit-scrollbar-button { display: none; width: 0; height: 0 }
+    .body-copy :is(pre, .highlight)::-webkit-scrollbar-track:horizontal { margin: 0 10px }
+    .body-copy :is(pre, .highlight)::-webkit-scrollbar-thumb:horizontal {
+      background: var(--code-thumb) padding-box;
+      border: 4px solid transparent; border-inline-width: 0; border-radius: 12px;
+    }
+    .body-copy :is(pre, .highlight)::-webkit-scrollbar-thumb:horizontal:hover,
+    .body-copy :is(pre, .highlight)::-webkit-scrollbar-thumb:horizontal:active {
+      background-color: var(--accent); border-block-width: 3px;
+    }
+  }
+  @supports not selector(::-webkit-scrollbar-thumb:horizontal) {
+    .body-copy :is(pre, .highlight) { scrollbar-width: thin; scrollbar-color: var(--code-thumb) transparent }
+  }
+}
+.highlight > pre code { display: grid; font: inherit; color: var(--text); white-space: normal; min-width: max-content }
+.highlight > pre .line {
+  position: relative; padding: 0 1em 0 3.45em; min-height: 1.8em;
+  white-space: pre; border-left: 2px solid transparent;
+}
+.highlight > pre .line::before { content: attr(data-line); position: absolute; left: .55em; color: var(--quiet); text-align: right; width: 1.65em; user-select: none }
+.highlight > pre .key-line { background: var(--focus-row); border-color: var(--accent); color: var(--code) }
+.body-copy .found-text {
+  color:var(--gold); background:color-mix(in srgb,var(--gold) 14%,transparent);
+  box-shadow:inset 0 -1px var(--gold); scroll-margin-block:5rem;
+}
+.highlight > pre .found-line {
+  border-color:var(--gold); background:color-mix(in srgb,var(--gold) 8%,var(--pad));
+}
+.found-line .found-text { font-weight:600 }
+.post-end { display: flex; justify-content: space-between; color: var(--accent); border-top: 1px solid var(--line); padding-top: 1em; margin-top: 1.3em; font-size: .96em }
+.post-end a { padding-block: .55em }
+.post-end a:hover { text-decoration: underline; text-underline-offset: .3em }
+@media (max-width: 900px) {
+  html { scroll-padding-top: 0 }
+  .reading { display: block; max-width: 720px; --size: 16px }
+  .article-head { margin: 0; padding: 1.6rem 0 1.25rem }
+  .article-head h1 { font-size: clamp(26px,6.9vw,40px); max-width: 100%; margin-top: .55em; line-height: 1.35 }
+  .article-head .byline { font-size: .83em }
+  .ribbon { width: 22px; height: 40px; right: 2px; font-size: 11px; padding-bottom: 10px }
+  .chapters { position: static; max-height: none; padding: 0; background: var(--sea); z-index: 3; border-bottom: 1px solid var(--line); margin-bottom: 1.45em }
+  .segmented .chapters { position: sticky; top: 0; overflow: visible; box-shadow: 0 -2px var(--sea) }
+  .segmented .chapters.open #toc-body {
+    position: absolute; top: 100%; inset-inline: 0; overflow: auto; max-height: min(60vh, 490px);
+    background: var(--sea); padding: .6rem .25rem 0; border-bottom: 1px solid var(--line);
+    box-shadow: 0 16px 18px -12px #00121d45; overscroll-behavior: contain;
+  }
+  .toc-head { min-height: 48px }
+  .segmented .toc-head h2, .segmented .chapters:not(.open) #toc-body { display: none }
+  .open-toc { display: flex; align-items: center; gap: .6em; font-size: 15px; color: var(--paper); min-height: 46px }
+  .count { font: 12px var(--mono); color: var(--quiet) }
+  .chevron { width: .5em; height: .5em; border: solid var(--accent); border-width: 0 1px 1px 0; transform: rotate(45deg) translateY(-2px) }
+  .open .chevron { transform: rotate(225deg) }
+  .toc { margin: 0 0 .8em 6px }
+  .toc-item + .toc-item { margin-top: .15em }
+  .toc-link { padding: .55em 0 }
+  .toc-link::before { top: 1.05em }
+  .reading :is(.part,h2,h3,h4) { scroll-margin-top: 72px }
+  .body-copy h2 { font-size: 1.29em }
+  .body-copy .highlight { font-size: max(.79em,13px) }
+  .highlight > pre code { min-width: 0; grid-template-columns: minmax(0,1fr) }
+  .highlight > pre .line { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 2.9em; padding-right: .75em }
+  .highlight > pre .line::before { left: .18em }
+  .body-copy table:not(.highlight table) { display: block; overflow: auto; font-size: .94em }
+  .records thead { position: absolute; clip-path: inset(100%); width: 1px; height: 1px; overflow: hidden }
+  .records tbody, .records tr { display: block }
+  .records tr { padding: .7em .5em; border-top: 1px solid var(--line) }
+  .body-copy .records td { display: grid; grid-template-columns: 34% minmax(0,1fr); gap: 3%; padding: .22em .2em; border: none }
+  .records td::before { content: attr(data-field); color: var(--quiet) }
+}

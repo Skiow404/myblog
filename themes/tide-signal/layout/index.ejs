@@ -1,0 +1,58 @@
+<% if (!is_home_first_page()) { %>
+  <%- partial('archive') %>
+<% } else {
+  const posts = site.posts.sort('-date').toArray();
+  const featured = posts.find(p => String(p.abbrlink) === String(theme.featured));
+  const lead = theme.introductions?.[theme.featured] || {};
+  if (!featured && theme.featured) {
+    console.warn('[tide-signal] 未找到公开的首页代表作 ' + theme.featured + '，已改为仅展示近作。');
+  }
+  const latest = posts.filter(p => p !== featured).slice(0, 5);
+%>
+<section class="sky" aria-labelledby="intro">
+  <canvas class="swell" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <p class="eyebrow">JAVA BACKEND</p>
+    <h1 id="intro">Hi, I’m <%= config.author %><i>.</i></h1>
+    <p class="hello">我在读大二，学 Java 后端。<span>边<a href="<%= url_for('projects/') %>">做项目</a>，边在这里写笔记。</span></p>
+  </div>
+  <svg class="plane" aria-hidden="true" viewBox="0 0 180 106">
+    <path fill="var(--wing)" d="M2 51 177 3 119 101 82 65Z"/>
+    <path fill="var(--fold)" d="M2 51 177 3 65 63 71 95Z"/>
+    <path fill="var(--shade)" d="M71 95 66 62 177 3 83 65Z"/>
+    <path fill="var(--tip)" d="M71 95 83 65 100 82Z"/>
+    <path d="M2 51 177 3 83 65" stroke="white" fill="none" stroke-width="1.8"/>
+  </svg>
+</section>
+<div class="wrap columns<%= featured ? '' : ' only-recent' %>">
+  <% if (featured) { const article = url_for(featured.path); %>
+  <article class="feature">
+    <div class="byline">
+      <svg viewBox="0 0 32 17" aria-hidden="true"><path d="M1 4q4-5 10-1t10 0 10 0M1 9q4-5 10-1t10 0 10 0M1 14q4-5 10-1t10 0 10 0"/></svg>
+      <b><%= lead.project || '精选文章' %></b>
+      <time datetime="<%= date_xml(featured.date) %>"><%= date(featured.date, 'YYYY.MM.DD') %></time>
+    </div>
+    <% const question = (lead.question || featured.title).replace('，', '，\n'); %>
+    <h2><a href="<%= article %>"><%= question.replace(/？$/, '') %><% if (question.endsWith('？')) { %><i>？</i><% } %></a></h2>
+    <% for (const paragraph of [lead.opening || featured.description, lead.followup]) { if (!paragraph) continue; %>
+      <p><%= paragraph.replace(/([。？！])(?=.)/gu, '$1\n') %></p>
+    <% } %>
+    <a class="read" href="<%= article %><%= lead.anchor ? '#' + encodeURIComponent(lead.anchor) : '' %>"><%= lead.link_text || '读这篇文章' %><span aria-hidden="true"> →</span></a>
+  </article>
+  <% } %>
+  <div class="harbour" aria-hidden="true">
+    <svg class="wake-line" viewBox="0 0 200 100" preserveAspectRatio="none"><path fill="none" stroke="currentColor" stroke-dasharray="4 5" vector-effect="non-scaling-stroke" d="M199 0 C 199 72 32 31 1 97"/></svg>
+    <canvas class="sea"></canvas>
+    <svg class="skiff" viewBox="0 0 100 50"><path d="M0 20 50 30 100 18 80 50H20Z" fill="var(--shade)"/><path d="M24 41 51 0 77 40Z" fill="var(--fold)"/><path d="M24 41 51 0 51 38Z" fill="var(--tip)"/><path d="M0 20 80 50H20Z" fill="var(--fold)"/><path d="M20 50 100 18 80 50Z" fill="var(--wing)"/></svg>
+  </div>
+  <section class="latest">
+    <div class="list-heading"><h2>最近写的</h2><a href="<%= url_for('archives/') %>">全部文章 →</a></div>
+    <ol>
+      <% for (const post of latest) { %>
+      <li><a href="<%= url_for(post.path) %>"><span><%= theme.short_titles?.[post.abbrlink] || post.title %></span><time datetime="<%= date_xml(post.date) %>"><%= date(post.date, 'MM.DD') %></time></a></li>
+      <% } %>
+    </ol>
+  </section>
+</div>
+<script defer src="<%= url_for('tide/sea.js') %>"></script>
+<% } %>

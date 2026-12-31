@@ -1,0 +1,214 @@
+/* Shared palette and type. Keep the canvas fallback colours aligned with the sky. */
+:root {
+  color-scheme: dark;
+  --sea: #06131d; --paper: #f3fbfc; --text: #dbe9ee;
+  --quiet: #a4bfc9; --accent: #75ffce; --gold: #f4ce88;
+  --line: #1f404b; --wash: #0d2935; --air: #06475554;
+  --wing: #dafcf7; --fold: #3dbda4; --shade: #137a75; --tip: #94ead8;
+  --sky: url(night.webp); --sky-small: url(night-mobile.webp);
+  --mono: Consolas, "SFMono-Regular", monospace;
+  --bar: clamp(70px, 7.4vw, 100px);
+  --hero: clamp(385px, 42.5vw, 675px);
+}
+:root[data-tide=day] {
+  color-scheme: light;
+  --sea: #f7fbfa; --paper: #102f42; --text: #23414e;
+  --quiet: #446471; --accent: #006e60; --gold: #925818;
+  --line: #bdd7d8; --wash: #e3f1ef; --air: #b2ede53b;
+  --wing: #138879; --fold: #39bca4; --shade: #0d5061; --tip: #095e67;
+  --sky: url(day.webp); --sky-small: url(day-mobile.webp);
+}
+* { box-sizing: border-box }
+html { background: var(--sea); color: var(--text); scroll-padding-top: 2rem; }
+body {
+  margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+  font: 400 17px/1.8 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  overflow-wrap: anywhere;
+}
+body.inside { background: radial-gradient(ellipse 58% 430px at 76% -40px, var(--air), transparent) }
+main { flex: 1; isolation:isolate }
+/* The outgoing page covers the new one until its first complete paint. */
+.previous-view {
+  position:fixed; inset:var(--bar) 0 auto; width:100%; z-index:0;
+  display:flow-root; background:var(--sea); pointer-events:none;
+}
+.previous-view * { pointer-events:none !important }
+.art-preparation {
+  position:fixed; inset:0; contain:strict; overflow:hidden; pointer-events:none;
+  z-index:-2; opacity:.0001; will-change:opacity;
+}
+.art-preparation * { animation:none !important; pointer-events:none !important }
+.wrap { width: min(87.4%, 1280px); margin-inline: auto }
+h1,h2,h3,p,ol,ul,figure { margin: 0 }
+h1,h2,h3 { color: var(--paper); line-height: 1.4; text-wrap: pretty }
+a { color: inherit; text-decoration: none }
+a:hover, button:hover, h1 i, h2 i { color: var(--accent) }
+h1 i,h2 i { font-style: normal }
+button { color: inherit; background: transparent; border: 0; padding: 0; font: inherit; cursor: pointer }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px }
+::selection { color: var(--sea); background: var(--accent) }
+.skip { position: absolute; top: -100px; left: 16px; z-index: 4; background: var(--sea); padding: 8px 14px }
+.skip:focus { top: 10px }
+.mast, .identity, .mast nav, #palette > span, .end, .list-heading, .byline, .filters, .paging {
+  display: flex; align-items: center;
+}
+.mast {
+  position: relative; z-index: 1; height: var(--bar); justify-content: space-between;
+  border-bottom: 1px solid color-mix(in srgb,var(--quiet) 24%,transparent);
+  color: var(--paper);
+}
+.identity { font: 700 clamp(22px,2.48vw,30px)/1 Arial,sans-serif; letter-spacing: -.05em; gap: .36em }
+.identity svg { width: 1.17em; color: var(--accent) }
+.mast nav { gap: clamp(21px,3.2vw,50px); font-size: clamp(15px,1.45vw,18px) }
+.mast nav a, #palette { display: grid; place-items: center; min-height: 44px; position: relative }
+.mast nav a[aria-current] { color: var(--accent) }
+.mast nav a[aria-current]::after {
+  content: ""; position: absolute; height: 2px; background: currentColor; bottom: 2px; width: 100%;
+}
+.mast nav a:active, .identity:active, .mast a[data-departing] { color:var(--accent) }
+.mast nav a:active, .identity:active { transform:translateY(1px) }
+.mast nav a { touch-action:manipulation }
+.voyage { position:fixed; inset:0 auto auto 0; z-index:5; pointer-events:none; contain:strict }
+@media (prefers-reduced-motion:no-preference) {
+  [data-sailing] .mast a[aria-current]::after { animation:follow-section 270ms cubic-bezier(.22,.75,.25,1) }
+  @keyframes follow-section { from { transform:translateX(var(--nav-from,0)) } to { transform:none } }
+}
+#palette > span { gap: .5em; font-size: .88em }
+#palette svg { width: 1.24em; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; fill: none }
+#palette[hidden], [data-tide=night] #palette .to-night, [data-tide=day] #palette .to-day { display: none }
+.end { gap: 24px; margin-top: 82px; padding-block: 26px; color: var(--quiet); font-size: 14px }
+.end span { margin-right: auto; font-family: var(--mono) }
+.eyebrow {
+  display: flex; align-items: center; gap: .9em; color: var(--accent); letter-spacing: .12em;
+  font: 600 clamp(12px,1.25vw,15px)/1.4 var(--mono);
+}
+.eyebrow::before { content: ""; background: currentColor; width: 2.5em; height: 2px }
+time { font: 400 .82em/1.45 var(--mono); color: var(--quiet); white-space: nowrap }
+.byline { gap: .65em; color: var(--accent); font-size: 15px }
+.byline svg { fill: none; stroke: currentColor; stroke-width: 1.35; width: 2em }
+.byline time { font-size: .92em; display: flex; align-items: center; gap: 1.1em }
+.byline time::before { content: ""; width: 1.8em; height: 1px; background: currentColor; opacity: .6 }
+
+/* The approved stills remain visible while the canvas starts, and for reduced motion. */
+.sky {
+  margin-top: calc(-1 * var(--bar)); height: var(--hero); position: relative;
+  padding-top: calc(var(--hero) * .335); color: var(--paper);
+  background: var(--sky) center / 100% 100% no-repeat;
+}
+.swell { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none }
+.sky .wrap { position: relative }
+.sky h1 {
+  font: 700 clamp(67px,8.25vw,124px)/.99 Arial,sans-serif;
+  letter-spacing: -.06em; word-spacing: .04em; margin: .16em 0 .19em;
+}
+.hello { font-size: clamp(17px,1.9vw,23px); line-height: 1.55; letter-spacing: .01em; width: 62% }
+.hello a, .read, .filters a { color: var(--accent); text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px }
+.hello a:hover, .read:hover, .filters a:hover { color: var(--paper) }
+.plane { position: absolute; top: 26%; left: 69%; width: 13%; filter: drop-shadow(0 5px 16px #47dbb32b); pointer-events: none }
+.landing { background: radial-gradient(ellipse 80% 200px at 54% calc(var(--hero) + 145px),var(--air),transparent) }
+.columns { display: grid; grid-template-columns: 56% 37%; column-gap: 7%; margin-top: clamp(22px,2.7vw,42px) }
+.columns.only-recent { grid-template-columns: minmax(0,1fr) }
+.harbour {
+  grid-area: 2 / 1 / 3 / -1; width: 100vw; height: clamp(123px,12vw,175px);
+  position: relative; left: 50%; transform: translateX(-50%);
+}
+.landing { overflow-x: clip }
+.sea { position: absolute; width: 100%; height: 240px; top: calc(52% - 150px); left: 0; pointer-events: none; mask-image: linear-gradient(transparent,black 28%,black 79%,transparent) }
+.wake-line {
+  position: absolute; width: min(16vw,229px); height: calc(52% + 12px);
+  top: -18px; left: calc(50% - min(4.64vw,68px)); color: var(--accent); opacity: .38;
+}
+.only-recent .wake-line { display: none }
+.skiff { position: absolute; width: 94px; left: 43.5%; top: 52%; transform: translate(-50%,-100%) }
+.drawn .skiff { display: none }
+.landing .end { margin-top: 0 }
+@media (prefers-reduced-motion: no-preference) {
+  .plane { animation: flight 7s ease-in-out infinite }
+  .latest li::before { transition: box-shadow .2s, background-color .2s }
+}
+@keyframes flight {
+  0%,100% { transform: translate(1%,1%) }
+  50% { transform: translate(-5%,-8%) rotate(-3deg) }
+}
+.feature { font-size: clamp(16px,1.53vw,20px); line-height: 1.85 }
+.feature h2 { font-size: clamp(25px,2.65vw,38px); margin: .57em 0; letter-spacing: -.035em }
+.feature p { margin-bottom: .85em; white-space: pre-line }
+.read { display: inline-block; padding-block: .35em }
+.latest { padding-left: 1.45em; position: relative; align-self: start }
+.latest::before {
+  content: ""; position: absolute; left: 0; top: -10px; bottom: 0; width: 60px; z-index: -1;
+  border-left: 1px dashed color-mix(in srgb,var(--accent) 40%,transparent); border-radius: 46px 0 0;
+}
+.list-heading { justify-content: space-between; margin-bottom: 12px }
+.list-heading h2 { font-size: clamp(20px,1.85vw,26px) }
+.list-heading a { font-size: .84em; color: var(--quiet); padding: .2em 0 }
+.list-heading a:hover { color: var(--accent) }
+.latest ol, .entries { list-style: none; padding: 0 }
+.latest li a, .entries a { display: flex; align-items: baseline; justify-content: space-between; gap: 1em; padding: .68em 0; line-height: 1.65 }
+.latest li { font-size: clamp(16px,1.45vw,19px); position: relative }
+.latest li::before {
+  content: ""; position: absolute; left: -27.5px; top: 1.5em; transform: translateY(-50%);
+  width: 5px; height: 5px; border-radius: 50%; border: 1px solid var(--accent); background: var(--sea);
+}
+.latest li:is(:hover,:focus-within)::before, .latest ol:not(:hover,:focus-within) li:first-child::before {
+  background: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb,var(--accent) 14%,transparent);
+}
+.shelf { position:relative; max-width: 910px; padding-top: clamp(40px,6vw,92px) }
+.index-ribbon {
+  position:absolute; right:2%; top:0; width:clamp(20px,2.1vw,34px); aspect-ratio:.4;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);
+  background:linear-gradient(90deg,#d8a761,#ffdb8e 65%,#ffd07d);
+}
+.shelf h1 { font-size: clamp(40px,5vw,76px); margin: .2em 0 .5em; letter-spacing: -.04em }
+.shelf h2 { font-size: 24px; margin: 2em 0 .5em }
+.shelf p + p { margin-top: 1em }
+.entries li { border-bottom: 1px solid var(--line) }
+.entries a { padding: 19px 0 }
+.shelf ul.entries a { display:flex; gap:1em; align-items:center }
+.shelf ul.entries a span { color:var(--quiet); font: .86em var(--mono) }
+.filters,.paging { flex-wrap: wrap; gap: 1.5em; padding: 18px 0; font-size: 16px }
+.paging { justify-content: center; margin-top: 22px }
+.paging .current { color: var(--accent); font-weight: bold }
+@media (max-width: 900px) {
+  .columns { grid-template-columns: minmax(0,1fr); gap: 0 }
+  .harbour { height: clamp(108px,29vw,148px) }
+  .wake-line { display: none }
+  .skiff { left: 71%; width: 64px }
+  .hello { font-size: clamp(14px,1.93vw,17px) }
+  .sky h1 { font-size: 8.25vw }
+}
+@media (max-width: 635px) {
+  :root { --bar: 60px; --hero: clamp(356px,97vw,456px) }
+  body { font-size: 16px }
+  .wrap { width: 89% }
+  .identity { font-size: clamp(16px,4.85vw,22px); gap: .28em }
+  .mast nav { gap: 0; font-size: clamp(13px,3.6vw,16px) }
+  .mast nav a, #palette { width: clamp(38px,12.5vw,56px) }
+  .mast nav a[aria-current]::after { width: 2em }
+  #palette { margin-right: -5px }
+  #palette > span > span { position: absolute; clip-path: inset(50%); overflow: hidden; width: 1px; height: 1px }
+  #palette svg { width: 19px }
+  .sky { background-image: var(--sky-small); padding-top: calc(var(--hero)*.24) }
+  .sky h1 { font-size: min(12.4vw,60px); margin: .22em 0 }
+  .eyebrow { font-size: 11px }
+  .hello { font-size: clamp(15px,4.1vw,19px); width: 69%; line-height: 1.72 }
+  .hello span { display: block }
+  .feature h2 { white-space: pre-line }
+  .plane { left: 69%; top: 48%; width: 22% }
+  .feature h2 { font-size: clamp(24px,6.5vw,30px); margin: .62em 0 .52em; text-wrap: balance }
+  .feature { line-height: 1.86 }
+  .byline { font-size: 13px }
+  .byline time { font-size: .95em }
+  .columns { margin-top: 20px }
+  .latest::before { top: -5px }
+  .latest li::before { left: -26.5px }
+  .entries a { display: grid; gap: .36em; padding: 14px 0 }
+  .end { margin-top: 50px; gap: 18px }
+  .shelf h2 { margin-top: 1.25em }
+}
+@media (max-width: 365px) {
+  .feature p { white-space: normal }
+  .mast nav a, #palette { width: 12vw }
+  .hello { width: 74%; font-size: 14px }
+  .plane { left: 73% }
+}

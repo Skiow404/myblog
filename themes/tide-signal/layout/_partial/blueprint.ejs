@@ -1,0 +1,73 @@
+<button type="button" class="blueprint" title="点击拆看纸船的折面" aria-label="拆看纸船的折面" aria-pressed="false" disabled>
+  <svg viewBox="0 0 520 360" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <defs>
+      <pattern id="draft-grid" width="48" height="24" patternUnits="userSpaceOnUse">
+        <path d="M0 0L48 24M48 0L0 24" fill="none" stroke="var(--plot)" stroke-width=".72"/>
+      </pattern>
+      <radialGradient id="fade-grid"><stop offset=".34" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+      <mask id="falloff"><rect width="520" height="360" fill="url(#fade-grid)"/></mask>
+      <pattern id="sk-trace" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><path d="M0 0v6" stroke="var(--plot)" stroke-width="1.4" opacity=".36"/></pattern>
+      <linearGradient id="sk-hull" x1=".05" x2=".95" y1=".15" y2=".7"><stop stop-color="var(--paper-mid)"/><stop offset=".9" stop-color="var(--paper-pale)"/></linearGradient>
+      <linearGradient id="sk-bow" x1=".06" x2=".82" y1=".43" y2=".8"><stop stop-color="var(--paper-pale)"/><stop offset="1" stop-color="var(--paper-mid)"/></linearGradient>
+      <linearGradient id="sk-gusset" x1="0" x2="1" y1="1" y2=".13"><stop offset="0" stop-color="var(--paper-deep)"/><stop offset=".86" stop-color="var(--paper-mid)"/></linearGradient>
+      <g id="sk-mark" stroke="var(--inkline)" stroke-width="1.1"><path d="M-4 0h8M0-4v8"/></g>
+    </defs>
+    <g mask="url(#falloff)" stroke="var(--plot)">
+      <rect width="520" height="360" fill="url(#draft-grid)" opacity=".23"/>
+      <path d="m-8 351 560-280M0 2l525 262M-30 165l504 252M-20 288 520 18M41 213l400 200m-328-82L550 113M-20 212 430-13M107 0l445 223M-2 119l470 235" opacity=".63"/>
+    </g>
+    <g class="projection" stroke="var(--plot)" stroke-width="1" opacity=".76">
+      <path d="m72 226 224-70 144 46-232 95Z" fill="url(#sk-trace)" fill-opacity=".6"/>
+      <path d="m72 226 160 21 208-45M208 297l24-50 64-91M211 295 432 201M49 236l171 79 250-102" stroke-dasharray="3 5"/>
+      <path d="M78 131v116m109-92v138m124-126v105m119-198v147M251 40v237" stroke-dasharray="2 5"/>
+      <path d="M48 111h152m9-59h79m59 29h117M51 245h88m130-14h130"/>
+      <path d="m172 322 271-110m-266 102-11 18m281-131-11 20"/>
+    </g>
+    <g opacity=".86"><use href="#sk-mark" x="78" y="111"/><use href="#sk-mark" x="251" y="52"/><use href="#sk-mark" x="430" y="81"/><use href="#sk-mark" x="187" y="288"/><use href="#sk-mark" x="311" y="241"/></g>
+    <g class="waterline" transform="translate(236 230) rotate(-8)" stroke-linecap="round" aria-hidden="true">
+      <% for (const lag of [0,-1.75,-3.5]) { %>
+      <ellipse class="wake" rx="126" ry="23" pathLength="500" style="--lag:<%= lag %>s"/>
+      <% } %>
+      <% for (const [x,y,length] of [
+        [-148,-7,19],[-107,13,36],[-85,16,10],[-94,27,14],[-63,32,29],[-32,33,14],[3,21,65],
+        [44,17,13],[62,24,32],[84,11,35],[91,14,14],[122,3,9],[110,-3,29],[148,-10,16]
+      ]) { %>
+      <path d="M<%= x %> <%= y %>l<%= length %> <%= (length*.14).toFixed(2) %>" style="--lag:<%= (x*.18).toFixed(2) %>s"/>
+      <% } %>
+    </g>
+    <g class="paper-skiff">
+      <g class="rear-fold">
+      <path d="m77 111 198 37 155-67-119 135-133 21Z" fill="var(--paper-deep)" fill-opacity=".86" stroke="var(--inkline)"/>
+      <path d="m77 111 198 37-27 41Z" fill="url(#sk-trace)"/>
+      </g>
+      <g class="ridge">
+      <path d="m168 206 83-154 83 132-85 34Z" fill="url(#sk-hull)" stroke="var(--inkline)"/>
+      <path d="m251 52 83 132-70 11Z" fill="url(#sk-gusset)"/>
+      <path d="m251 52 2 149 11-6Z" fill="var(--inkline)" opacity=".74"/>
+      </g>
+      <g class="stern">
+      <path d="m77 111 188 87 46 18-133 21Z" fill="url(#sk-gusset)" stroke="var(--inkline)" stroke-width="1.2"/>
+      <path d="m77 111 188 87 46 18-143-15Z" fill="url(#sk-trace)" opacity=".7"/>
+      <path d="m77 111 188 87" stroke="var(--inkline)" stroke-width="2"/>
+      </g>
+      <g class="bow">
+      <path d="M178 237 430 81 311 216Z" fill="url(#sk-bow)" stroke="var(--inkline)" stroke-width="1.3"/>
+      <path d="M178 237 430 81 219 219Z" fill="var(--inkline)"/>
+      <path d="M178 237 311 216 219 219Z" fill="var(--paper-deep)" opacity=".28"/>
+      <path d="m178 237 131-22 121-134" stroke="var(--inkline)" stroke-width="1.4"/>
+      </g>
+      <path d="m251 52 13 144M77 111l188 87L430 81" stroke="var(--paper-deep)" opacity=".61" stroke-dasharray="3 4"/>
+    </g>
+    <g class="construction" fill="none" stroke="var(--plot)" opacity=".62" stroke-width=".9">
+      <path d="m30 89 146 68m-32 101 328-203M155 231l108-201M310 217l100 37M301 230 454 53"/>
+      <path d="M117 160a66 66 0 0 0 24-19m235-27a61 61 0 0 0 14 13"/>
+    </g>
+    <g fill="var(--ground)" stroke="var(--inkline)" stroke-width="1.4">
+      <circle cx="77" cy="111" r="3.5"/><circle cx="430" cy="81" r="3.5"/><circle cx="251" cy="52" r="3.5"/><circle cx="178" cy="237" r="3.5"/><circle cx="311" cy="216" r="3.5"/>
+    </g>
+    <g class="notes">
+      <path d="m246 23-52 0-22 14H80m273 183 27 36h68M121 197l-35 26H20" stroke="var(--inkline)"/>
+      <text x="84" y="28">中折线</text><text x="387" y="247">船首</text><text x="24" y="214">船尾</text>
+    </g>
+  </svg>
+</button>

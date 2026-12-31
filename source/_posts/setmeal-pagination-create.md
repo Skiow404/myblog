@@ -95,18 +95,25 @@ order by create_time desc
 
 1. 上传图片。
 2. 根据分类类型查询具体有什么套餐或菜品分类，也就是要列举出所有的菜品分类还是套餐分类。
-3. 根据菜品分类的 id 查询菜品分类。这是一对多关系：一个分类里有多个具体菜品，一个菜品不能存在于多种分类，菜品表里已经记录了分类 id。
+3. 根据菜品分类的 ID 查询这个分类下的菜品。这是一对多关系：一个分类里有多个具体菜品，一个菜品不能存在于多种分类，菜品表里已经记录了分类 id。
 
-最核心的新增具体套餐，包含了多对多关系：一个套餐有多个菜品，一个菜品也能在多个套餐。也就是具体的套餐对应具体什么菜品。
+一道菜可以放进好几份套餐，一份套餐也可以选好几道菜。前端知道选了哪些菜，可新套餐还没插进表里，关联记录的 `setmeal_id` 从哪来？
 
-这里需要按步骤处理：
+我在 `SetmealMapper.xml` 里给主表的 `insert` 配了 `useGeneratedKeys="true" keyProperty="id"`。等这句插入执行完，刚生成的 ID 就能从 `setmeal` 里拿到了。
 
-1. 先插入主表。
-2. 得到主表 id。
-3. 把 id 回填至子表，也就是关系表，写入数据库，表示出多对多关系。
-4. 加上 `@Transactional` 注解，防止脏数据产生。
+```java
+setmealMapper.insert(setmeal);
+Long setmealId = setmeal.getId();
+```
 
-注意：关系表里的 `dish id` 是由前端传进来的，毕竟新增套餐得先指定这个套餐有什么菜品。
+拿到 ID 后，如果菜品列表非空，就给每一项填上相同的套餐 ID，再批量写入 `setmeal_dish`。下面把循环简写成了一行。
+
+```java
+setmealDishes.forEach(item -> item.setSetmealId(setmealId));
+setmealDishMapper.insertSetmealDish(setmealDishes);
+```
+
+这些操作放在同一个带 `@Transactional` 的 `save` 方法里。后来写[修改套餐](/2026/11/25/50c4bc3/#二、修改套餐（含菜品关系）)时也有这一步，那时套餐 ID 已经在 DTO 里了。
 
 ## 小结
 

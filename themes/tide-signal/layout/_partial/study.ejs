@@ -1,0 +1,96 @@
+<%
+// Render a single keyboard path at build time. Its corners share the deck's perspective.
+function keyPoint(u,v) {
+  const x = 679 - 124*v + (226 + 43*v)*u;
+  const y = 294 + 72*v + (7 + 6*v)*u;
+  return x.toFixed(1) + ' ' + y.toFixed(1);
+}
+function key(x,y,w,h) {
+  return 'M' + keyPoint(x,y) + 'L' + keyPoint(x+w,y) + ' ' + keyPoint(x+w,y+h) + ' ' + keyPoint(x,y+h) + 'Z';
+}
+const keys = [];
+const pitch = .886/14;
+for (let row=0; row<6; row++) {
+  for (let col=0; col<14; col++) {
+    const space = row===5 && col===3;
+    keys.push(key(.06+pitch*col,.092+.083*row,pitch*(space?6.85:.86),.06));
+    if (space) col+=6;
+  }
+}
+%>
+<svg class="desk-scene" viewBox="0 0 1000 484" fill="none" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="desk-grain" x1="0" y1="0" x2=".06" y2="1">
+      <stop stop-color="var(--wood-lit)"/><stop offset=".46" stop-color="var(--wood)"/>
+      <stop offset="1" stop-color="var(--back)"/>
+    </linearGradient>
+    <linearGradient id="desk-metal" x1=".14" y1=".08" x2=".9" y2="1">
+      <stop stop-color="var(--metal-lit)"/><stop offset=".55" stop-color="var(--metal)"/>
+      <stop offset="1" stop-color="var(--metal-edge)"/>
+    </linearGradient>
+    <linearGradient id="desk-display" x1=".13" y1="1" x2=".88" y2="0">
+      <stop stop-color="#092d36"/><stop offset=".49" stop-color="#0a1c27"/><stop offset="1" stop-color="#0e3540"/>
+    </linearGradient>
+    <radialGradient id="desk-light">
+      <stop stop-color="var(--lamplight)" stop-opacity=".46"/><stop offset="1" stop-color="var(--lamplight)" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="desk-edges">
+      <stop offset=".265" stop-color="white" stop-opacity="0"/><stop offset=".48" stop-color="white"/>
+      <stop offset=".935" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="desk-fade" mask-type="alpha"><rect width="1000" height="484" fill="url(#desk-edges)"/></mask>
+  </defs>
+
+  <g mask="url(#desk-fade)">
+    <g stroke="var(--light)" stroke-width="1.55" opacity=".54">
+      <path d="M314 105h.1m38 33h.1m-51 16h.1m143-62h.1m91-22h.1m99 8h.1m25 21h.1m81-36h.1m29 21h.1m84 33h.1m-23-34h.1m93 4h.1m-6 24h.1"/>
+      <path d="M293 144h.1m116 14h.1m-56-69h.1m143 27h.1m180-45h.1m51 40h.1m77-50h.1m71 15h.1m-7 33h.1m84 12h.1m18-21h.1m-11 64h.1"/>
+    </g>
+    <path d="M464 157Q512 135 528 158C563 183 496 217 506 176Q508 151 572 113" stroke-dasharray="2 5" stroke="var(--light)" opacity=".32"/>
+    <g stroke="var(--light)">
+      <% for (let i=0; i<16; i++) { %>
+      <path d="M212 <%= 222+3*i %> C373 <%= 251+2*i %> <%= 432+3*i %> <%= 132+4*i %> 577 <%= 204+2*i %> S836 <%= 194+i %> 997 <%= 176+3*i %>"
+        opacity="<%= (.46-i*.025).toFixed(3) %>" stroke-width="<%= i%4 ? 1.25 : .6 %>" stroke-dasharray="<%= i%4 ? '.1 5' : 'none' %>"/>
+      <% } %>
+    </g>
+    <ellipse cx="606" cy="236" rx="128" ry="29" fill="url(#desk-light)" opacity=".38"/>
+    <path d="M257 239H476m50 0h68m-66 5h21m97-5h344M359 248h45m6 0h23M477 259h36m65 1h58m18-7h39" stroke="var(--light)" opacity=".35"/>
+    <path d="M210 295L1010 258V484H210Z" fill="url(#desk-grain)"/>
+    <path d="M210 295L1010 258M279 338L1006 297M312 420L989 374" stroke="var(--rim)" opacity=".32" stroke-width=".85"/>
+    <path d="M227 306l283-14m-116 26 190-10m2-13 211-10M326 344l230-13m-284 36 224-14m-43 8 385-24M323 393l320-21m15 8 339-23m-169 29 100-8M364 430l352-22" stroke="var(--rim)" stroke-width=".7" opacity=".19"/>
+    <ellipse cx="537" cy="308" rx="189" ry="58" fill="url(#desk-light)" opacity=".63"/>
+    <path d="M496 318.8l42.5-6.7 31 1.6-29 7-57 2.1Z" fill="var(--shadow)" opacity=".78"/>
+    <path d="M679 298L952 301L849 393L514 376Z" fill="var(--shadow)" opacity=".63"/>
+    <path d="M679 294L716 132Q717 126 723 126L931 132Q940 132 938 140L902 301Z" fill="var(--metal)" stroke="var(--rim)"/>
+    <path d="M677 294L714 132Q715 127 721 127L930 133Q936 133 935 140L899 301Z" fill="#0d1a23" stroke="var(--rim)" stroke-width="1.3"/>
+    <path d="M721 134 928 140 894 292 686 285Z" fill="url(#desk-display)" stroke="#497d83" stroke-width=".8"/>
+    <path d="M724 135l66 2-96 95Z" fill="#89c6dc" opacity=".038"/>
+    <circle cx="823" cy="133" r="1.3" fill="#5fa0a0"/>
+    <path d="M679 294L905 301 824 379 555 366Z" fill="url(#desk-metal)" stroke="var(--rim)"/>
+    <path d="M697 295l183 5" stroke="#0d2430" stroke-width="2.4"/>
+    <path d="<%= keys.join('') %>" fill="var(--keycap)" stroke="var(--rim)" stroke-width=".36"/>
+    <path d="<%= key(.33,.645,.341,.274) %>" fill="var(--metal)" stroke="var(--rim)" stroke-width=".68"/>
+    <path d="M555 366L824 379L905 301V306L824 387L558 373Z" fill="var(--metal-edge)" stroke="var(--rim)" stroke-width=".75"/>
+    <path d="m555 366 269 13 80-78m-245 73 53 2" stroke="var(--rim)"/>
+    <path d="M658 371l5 3 44 2 6-2" stroke="var(--shadow)" stroke-width="1.5"/>
+    <path d="M828 381l22-22" stroke="#63eacc" stroke-width="1.6"/>
+  </g>
+</svg>
+<a class="desk-boat" href="<%= url_for('projects/') %>" aria-label="从书桌上的纸船进入项目目录" title="前往项目目录">
+  <svg viewBox="0 0 520 340" fill="none" stroke-linejoin="round" aria-hidden="true">
+    <g class="draft-lines" stroke="var(--light)" stroke-width="2.4">
+      <path d="m32 89 195 90M144 258 472 55M155 231 263 30M310 217l100 37M301 230 454 53"/>
+      <path d="M77 111v146m101-20v61m133-82v48M430 81v136M251 52v236M53 235l167 79 242-103" stroke-dasharray="5 7"/>
+      <circle cx="77" cy="111" r="6"/><circle cx="430" cy="81" r="6"/><circle cx="251" cy="52" r="6"/>
+    </g>
+    <g class="desk-hull">
+      <path d="m77 111 198 37 155-67-119 135-133 21Z" fill="var(--shade)"/>
+      <path d="m168 206 83-154 83 132-85 34Z" fill="var(--tip)"/>
+      <path d="m251 52 83 132-70 11Z" fill="var(--shade)"/>
+      <path d="m251 52 2 149 11-6Z" fill="var(--wing)"/>
+      <path d="m77 111 188 87 46 18-133 21Z" fill="var(--fold)" stroke="var(--wing)" stroke-width="2"/>
+      <path d="M178 237 430 81 311 216Z" fill="var(--wing)"/>
+      <path d="M178 237 311 216 219 219Z" fill="var(--fold)"/>
+    </g>
+  </svg>
+</a>

@@ -1,3 +1,13 @@
 node_modules/
 public/
 db.json
+.deploy_git/
+.vercel/
+.env
+.env.*
+*.log
+.npmrc
+.DS_Store
+Thumbs.db
+test/.tide-check-*/
+test/.project-check-*/

@@ -1,0 +1,18 @@
+<section class="shelf wrap">
+  <span class="index-ribbon" aria-hidden="true"></span>
+  <p class="eyebrow">NOTES</p>
+  <h1><%= page.title %><i>.</i></h1>
+  <nav class="filters" aria-label="浏览文章">
+    <a href="<%= url_for('archives/') %>">所有文章</a>
+    <a href="<%= url_for('categories/') %>">分类</a>
+    <a href="<%= url_for('tags/') %>">标签</a>
+  </nav>
+  <% if (page.type === 'tags' || page.type === 'categories') { %>
+    <ul class="entries">
+      <% site[page.type].sort('name').forEach(item => { if (!item.length) return; %>
+        <li><a href="<%= url_for(item.path) %>"><%= item.name %><span><%= item.length %></span></a></li>
+      <% }); %>
+    </ul>
+  <% } %>
+  <%- page.content %>
+</section>

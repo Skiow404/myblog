@@ -96,11 +96,11 @@ Redis 提供多种数据类型，各自对应不同场景：
 
 ## 四、Java 中操作 Redis 的步骤
 
-在 Java 里操作 Redis，流程是固定的四步：
+这次我在 Spring Boot 项目里用 `RedisTemplate`，一共做了四步。
 
 1. 导入 Maven 坐标（依赖）；
 2. 配置 Redis 数据源（地址、端口等）；
 3. 编写配置类，创建 `RedisTemplate`；
 4. 通过 `RedisTemplate` 对象操作 Redis。
 
-`RedisTemplate` 就是 Java 侧操作 Redis 的统一入口，拿到它之后，各类数据结构的操作都通过它完成。
+后来写[店铺营业状态](/2026/11/26/d1134714/#状态用-Redis-存储)时，我用到的就是 `redisTemplate.opsForValue()`。商家写，小程序读，两边约好同一个键。

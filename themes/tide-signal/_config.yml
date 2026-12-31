@@ -1,0 +1,156 @@
+# Only an article's short ID is needed to select it. Unlisted posts use their original titles.
+featured: e4cccf4f
+profile:
+  github: Skiow404
+  email: Skiow404@gmail.com
+introductions:
+  e4cccf4f:
+    project: 苍穹外卖
+    question: 抛了异常，订单就一定没被改过吗？
+    opening: 我用 Mockito 让查单方法返回空值。paySuccess 果然抛了异常。
+    followup: 可要是先改了订单，再抛异常呢？光看 assertThrows，测试照样能过。
+    anchor: 三、抛了异常，订单就一定没被改过吗？
+    link_text: 看我怎么检查更新和推送
+short_titles:
+  e4cccf4f: 为什么我把 paySuccess 拆成了两个入口？
+  7b46a8e2: 少传一个 page，会查第一页吗？
+  9b61c233: 给小程序接上微信登录
+  16af31c6: 顺序表和链表的复习笔记
+  be6ecfd8: 相交链表里的「浪漫双指针」
+  d1134714: 用 Redis 记下店铺的营业状态
+  ff2cf4f8: 第一次用 Java 读写 Redis
+  cda2b504: 在二维矩阵里找一个数
+  50c4bc3: 套餐管理的三个接口
+  6d817fa7: 把矩阵顺时针转 90 度
+  fe8c2a7e: 从 DTO 到 AOP，五个容易忽略的细节
+  '68719e01': 停售一道菜，哪些套餐也得下架？
+  1c10a398: 新增一份套餐，要往几张表里写？
+  ea5fd42e: 顺着矩阵的边走一圈
+  a1e3ffff: 同一个 .class 文件怎么在不同系统上跑？
+  a12ecd74: 翻了翻 ArrayList 和 HashMap 的源码
+  fa71571e: 把自己跳过去，剩下的数怎么乘？
+  32aefb93: 把 Hexo 博客部署到 Vercel
+
+# Keep the original Hexo category and tag routes intact.
+topics:
+  - { key: projects, name: 项目实战, short: 实战, source: 项目实战 }
+  - { key: backend, name: 后端基础, short: 后端, source: 后端筑基 }
+  - { key: algorithms, name: 数据结构与算法, short: 算法, source: 算法 }
+  - { key: blog, name: 博客日志, short: 博客, source: 博客更新日志 }
+
+# Prefer these existing tags in the two visible positions. All tags remain searchable.
+promote_tags:
+  7b46a8e2: [Spring MVC, Spring Boot]
+  16af31c6: [链表, 数组]
+  be6ecfd8: [链表, LeetCode]
+  cda2b504: [LeetCode, 矩阵]
+  6d817fa7: [数组, LeetCode, 矩阵]
+  ea5fd42e: [数组, LeetCode]
+  a1e3ffff: [Java, JVM, 八股]
+  fa71571e: [数组, LeetCode]
+  e4cccf4f: [Mockito, MyBatis]
+  9b61c233: [微信登录, JWT]
+  d1134714: [Redis, Spring Boot]
+  50c4bc3: [MyBatis, Spring Boot]
+  '68719e01': [MyBatis, Spring Boot]
+  fe8c2a7e: [DTO, AOP]
+  ff2cf4f8: [Redis, Java]
+  1c10a398: [PageHelper, MyBatis]
+  a12ecd74: [Java, Java集合]
+  32aefb93: [Hexo, Vercel]
+
+# Optional editorial details. Match key lines by their code, not by offsets in the post.
+readers:
+  e4cccf4f:
+    series: 苍穹外卖
+    break_after: paySuccess
+    labels:
+      - 谁在调 paySuccess
+      - 为什么要分开查单
+      - 抛了异常，订单改了吗？
+      - 还有哪些地方没测到
+    highlights:
+      - paySuccess(ordersPaymentDTO.
+      - 'and user_id = #{userId}'
+      - Orders ordersDB = orderMapper.getByNumberAndUserId(
+      - verify(orderMapper, never())
+      - verify(webSocketServer, never())
+
+  7b46a8e2:
+    highlights:
+      - '@RequestParam int page,'
+      - '@RequestParam(required = false) Integer status'
+  '68719e01':
+    highlights:
+      - setmealDishMapper.stopByDishId(
+      - 'where status = 1'
+  50c4bc3:
+    highlights:
+      - setmealMapper.update(setmeal)
+      - setmealDishMapper.deleteBySetmealId(
+      - item.setSetmealId(
+  9b61c233:
+    highlights:
+      - 'claims.put(JwtClaimsConstant.USER_ID, user.getId())'
+
+# Stable IDs are used in /projects/<id>/ and #<topic>. Demo scenes are optional.
+projects:
+  - id: sky
+    name: 苍穹外卖
+    type: 后端
+    kind: Java 后端练习
+    stack: [Spring Boot, MyBatis, Redis]
+    contribution: 跟课做这个项目时，我自己写了套餐管理、用户端历史订单和商家端订单管理，过程中用过 AI 提示。后来我把模拟支付和微信通知的查单逻辑拆开，补了 3 个单元测试。
+    links:
+      - { post: e4cccf4f, label: '为什么分开查单？', anchor: 二、为什么不能在方法里统一取当前用户 }
+    demo: shop
+    topics:
+      - id: status
+        label: 营业状态
+        text: 开关是模拟的。商家打烊时，后端把新状态写进 Redis。小程序下次查询时才知道店关了。
+        links:
+          - { post: d1134714, label: 两端怎么读写同一个值, anchor: 状态用-Redis-存储 }
+      - id: menu
+        label: 套餐
+        text: 点开套餐编辑页，得把套餐和里面的菜一起查出来。我写了两次查询，课程里用了一次联表查询。改套餐时，又得把这两部分分开写回去。
+        links:
+          - { post: '50c4bc3', label: 我怎么查一份套餐, anchor: 一、按-id-查询套餐（含菜品） }
+          - { post: '1c10a398', label: 新增套餐要写哪几张表, anchor: 四、新增套餐业务与多对多关系 }
+          - { post: '68719e01', label: 停售一道菜之后, anchor: 三、菜品起售停售与套餐联动 }
+      - id: login
+        label: 登录
+        text: 微信返回的 openid 和订单表里的用户 ID 是怎么对上的？Service 用 openid 找到本地用户，Controller 再把这个用户的 ID 写进 JWT。
+        links:
+          - { post: '9b61c233', label: 从微信登录到签发 JWT, anchor: 四、-核心业务实现与-JWT-配置 }
+      - id: payment
+        label: 支付
+        text: 模拟支付要带上当前用户的 ID 查单，微信通知没有这个登录态。我给这两个入口补了 3 个单元测试。其中一个用 Mockito 让查询返回空值，再检查更新和推送方法都没被调用。
+        note: 真实微信支付尚未联调，回调验签也还没实现。
+        links:
+          - { post: e4cccf4f, label: 看这 3 个测试, anchor: 三、抛了异常，订单就一定没被改过吗？ }
+  - id: blog
+    name: Skiow 博客
+    type: 网站
+    kind: 个人网站
+    stack: [Hexo, EJS, JavaScript]
+    contribution: 翻自己的笔记，我经常只记得一个方法名。这次和 Codex 一起改博客，连代码也能搜了。点开结果，正好读到那一小节。
+    links:
+      - { path: 'archives/?q=never%28%29', label: '试着搜 never()' }
+    demo: lighthouse
+    topics:
+      - id: first
+        label: 第一篇
+        text: 2026 年 11 月 21 日，我在本地跑起了 Hexo，换上 Butterfly 主题。第一篇只有几句话，末尾用 Java 打了个招呼。
+        links:
+          - { post: dacfcd5f, label: 'Hello, MyBlog!' }
+      - id: deploy
+        label: 部署上线
+        text: 第一次部署 Butterfly 版博客时，Vercel 提示要配置多个服务。我清理了多余的配置，手动指定构建命令和 public 目录，网站才跑起来。
+        links:
+          - { post: '32aefb93', label: 第一次把博客部署上线, anchor: 三、-部署上线与-Vercel-踩坑 }
+      - id: reader
+        label: 阅读体验
+        text: 我喜欢一小节一小节地读，碰到要来回对照的代码，又想把全文摊开。两个选项都留下了。搜一下 never()，点进第 3 节，再试试「展开全文」。
+        links:
+          - { path: 'archives/?q=never%28%29', label: '试着搜 never()' }
+          - { path: 'archives/', label: 浏览文章目录 }

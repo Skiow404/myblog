@@ -1,0 +1,47 @@
+<% const data = tide_directory();
+const start = (page.current - 1) * data.size; %>
+<section class="wrap library">
+  <div class="foreword">
+    <h1>文章<i>.</i></h1>
+    <%- partial('_partial/book') %>
+    <nav class="topics" aria-label="文章分类">
+      <% for (const item of data.topics) { %>
+      <a data-topic="<%= item.key %>" href="<%= item.url || data.base %>" aria-label="<%= item.name %>，<%= item.count %> 篇"<%- !item.key ? ' aria-current="true"' : '' %>>
+        <span><%= item.name %></span><i><%= item.short %></i><small><%= item.count %></small>
+      </a>
+      <% } %>
+    </nav>
+    <a class="resume" hidden><span>接着读</span><b></b><small></small></a>
+  </div>
+  <div class="catalog">
+    <div class="lookup" role="search" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.4"/><path d="m16 16 5.4 5.4"/></svg>
+      <input type="text" aria-label="搜索标题、关键词、日期、正文或代码" placeholder="搜标题、正文或代码" maxlength="100" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-keyshortcuts="/">
+      <span class="found" role="status" aria-live="polite"></span>
+      <kbd aria-hidden="true">/</kbd>
+      <button type="button" class="wipe" aria-label="清空搜索" hidden>×</button>
+    </div>
+    <button type="button" class="tag-filter" hidden></button>
+    <div class="notice" role="status" hidden></div>
+    <div class="results">
+      <% for (const post of data.posts.slice(start, start + data.size)) {
+        const topic = data.topics.find(t => t.key && t.key === post.topic); %>
+        <article class="entry">
+          <h2><a href="<%= post.path %>"><%= post.short %></a></h2>
+          <time datetime="<%= post.date %>"><%= post.date.replaceAll('-', '.') %></time>
+          <div class="entry-meta">
+            <% if (topic) { %><a class="kind" href="<%= topic.url %>"><%= topic.name %></a><% } %>
+            <% for (const name of post.tags.slice(0,2)) { %><a class="tech" href="<%= data.tags[name] %>"><%= name %></a><% } %>
+          </div>
+        </article>
+      <% } %>
+    </div>
+    <nav class="leaf-nav" aria-label="文章翻页">
+      <% if (page.total > 1) { %><%- paginator({prev_text: '←', next_text: '→', mid_size: 2}) %><% } %>
+    </nav>
+  </div>
+</section>
+<script type="application/json" id="directory"><%- JSON.stringify(data).replace(/</g, '\\u003c') %></script>
+<script defer src="<%= url_for('tide/find.js') %>"></script>
+<script defer src="<%= url_for('tide/catalog.js') %>"></script>
+<script defer src="<%= url_for('tide/book.js') %>"></script>

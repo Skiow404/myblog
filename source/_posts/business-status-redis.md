@@ -26,11 +26,21 @@ date: 2026-11-26 20:42:47
 
 ## 状态用 Redis 存储
 
-营业状态本质上就是一个简单的键值，存进 Redis 后读写性能高，也避免了频繁打数据库。这也正好呼应了 Redis 适合存热点数据的定位。
+商家点「营业」，管理端的 `ShopController` 把 1 写到 Redis 的 `shopStatus`。小程序下次请求 `GET /user/shop/status`，用户端的 `ShopController` 读的也是这个键。
+
+```java
+// 商家端 setStatus
+redisTemplate.opsForValue().set(KEY, status);
+
+// 用户端 getStatus
+Integer status = (Integer) redisTemplate.opsForValue().get(KEY);
+```
+
+商家刚刚打烊，顾客手机上还显示着营业中，有可能只是那个页面还没再查一次。
 
 ## 踩坑：两端 Controller 重名
 
-运行时发现一个问题：商家端和客户端的接口类**都叫** `ShopController`，名字重复会导致冲突。解决办法是给它们加上别名加以区分，保证两个 Controller 能共存并被正确加载。
+运行时发现一个问题：商家端和客户端的接口类**都叫** `ShopController`，名字重复会导致冲突。我给两个 Bean 分别起了名字，商家端用 `@RestController("adminShopController")`，用户端用 `@RestController("userShopController")`。
 
 ## 小结
 

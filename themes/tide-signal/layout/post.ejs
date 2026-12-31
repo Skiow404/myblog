@@ -1,0 +1,43 @@
+<% const contents = toc(page.content, {min_depth: 2, max_depth: 2, list_number: false});
+const category = page.categories && page.categories.first();
+const settings = theme.readers?.[page.abbrlink] || {};
+const prefix = settings.series && page.title.startsWith(settings.series + '：') ? settings.series + '：' : '';
+const title = page.title.slice(prefix.length);
+const end = settings.break_after && title.includes(settings.break_after)
+  ? title.indexOf(settings.break_after) + settings.break_after.length : 0;
+const question = title.endsWith('？'); %>
+<article class="wrap reading" data-labels="<%= JSON.stringify(settings.labels || []) %>" data-highlights="<%= JSON.stringify(settings.highlights || []) %>">
+  <header class="article-head">
+    <div class="byline">
+      <svg viewBox="0 0 32 17" aria-hidden="true"><path d="M1 4q4-5 10-1t10 0 10 0M1 9q4-5 10-1t10 0 10 0M1 14q4-5 10-1t10 0 10 0"/></svg>
+      <% if (category) { %><a href="<%= url_for(category.path) %>"><%= settings.series || category.name %></a><% } %>
+      <time datetime="<%= date_xml(page.date) %>"><%= date(page.date, 'YYYY.MM.DD') %></time>
+    </div>
+    <h1><% if (prefix) { %><span class="sr-only"><%= prefix %></span><% } %><% if (end) { %><%= title.slice(0,end) %><br><% } %><%= title.slice(end,question ? -1 : undefined) %><% if (question) { %><i>？</i><% } %></h1>
+    <span class="ribbon" aria-hidden="true"<% if (contents) { %> hidden<% } %>><%= contents ? '01' : '' %></span>
+  </header>
+  <nav class="chapters" aria-label="阅读控制">
+    <% if (contents) { %>
+    <div class="toc-head">
+      <h2>本文目录</h2>
+      <button type="button" class="open-toc" aria-expanded="false" aria-controls="toc-body" hidden>本文目录 <span class="count"></span><span class="chevron" aria-hidden="true"></span></button>
+      <button type="button" class="mode" aria-pressed="false" hidden>展开全文</button>
+    </div>
+    <% } %>
+    <div id="toc-body">
+      <%- contents %>
+      <div class="sizes" hidden>
+        <span>正文字号</span>
+        <button type="button" data-step="-1" aria-label="减小字号">A−</button>
+        <button type="button" data-step="1" aria-label="增大字号">A+</button>
+      </div>
+    </div>
+  </nav>
+  <div class="body-copy"><%- page.content %></div>
+  <footer class="post-end">
+    <a class="previous" href="<%= url_for('archives/') %>">← 全部文章</a>
+    <a class="next" href="#main">回到开头 ↑</a>
+  </footer>
+</article>
+<script defer src="<%= url_for('tide/find.js') %>"></script>
+<script defer src="<%= url_for('tide/reader.js') %>"></script>

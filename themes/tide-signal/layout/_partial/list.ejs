@@ -1,0 +1,8 @@
+<ol class="entries">
+  <% items.forEach(post => { %>
+    <li><a href="<%= url_for(post.path) %>">
+      <span><%= post.title %></span>
+      <time datetime="<%= date_xml(post.date) %>"><%= date(post.date, 'YYYY.MM.DD') %></time>
+    </a></li>
+  <% }); %>
+</ol>

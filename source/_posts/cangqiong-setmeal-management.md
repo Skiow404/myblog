@@ -13,7 +13,7 @@ keywords:
   - 多表关联
   - setmeal_dish
   - 起售停售
-description: 实现套餐按 id 查询、修改、起售/停售三类接口，重点体会套餐与菜品"多对多"关系在数据库表设计和业务代码中的体现。
+description: 同一份套餐，编辑时要查出菜品，保存时要重写关联，起售前还得确认有没有菜停售。记下我写这三个接口时用到的几条 SQL 和判断。
 toc: true
 abbrlink: 50c4bc3
 date: 2026-11-25 20:16:31
@@ -22,55 +22,83 @@ date: 2026-11-25 20:16:31
 
 ## 背景
 
-今天推进的是套餐管理模块，具体实现了：
+新增套餐时，我得把套餐和菜品的关系存下来。写到编辑页，这个过程又倒了过来。点开一份套餐，原来选了哪些菜、每道菜选了几份，都得给人家填回去。
 
-- 根据 id 查询套餐（含关联菜品）
-- 修改套餐（含关联菜品）
-- 套餐起售 / 停售（套餐内有未起售菜品时不能起售）
-
-这三个业务都围绕同一个事实展开：**套餐和菜品是多对多关系**，数据库层面至少涉及两张表——`setmeal`（套餐表）和 `setmeal_dish`（套餐与菜品的关联表），必要时还会 join 到 `dish` 表。
-
-这背后体现的是数据库表的设计思想：**关系型数据要拆表存储，业务层负责把拆开的数据重新组装成前端需要的形态。**
+这篇记的是我自己动手写的三个接口。它们都用到了 `setmeal_dish` 这张关联表。
 
 ## 一、按 id 查询套餐（含菜品）
 
-实现顺序：
+我的 `getByIdWithDish` 查了两次。
 
-1. 根据套餐 id 查 `setmeal` 表，拿到套餐基本信息；
-2. 根据套餐 id 查 `setmeal_dish` 关联表，拿到该套餐关联的所有菜品；
-3. 把上面两部分数据封装到一个 VO 对象里返回。
+```java
+Setmeal setmeal = setmealMapper.getById(id);
+List<SetmealDish> setmealDishes = setmealDishMapper.getBySetmealId(id);
+```
 
-之所以要封装成 VO，是因为返回给前端的数据既包含套餐本身，又包含"跨表组合"出来的菜品列表——这已经不是一个 Entity 能装得下的了。关于 DTO / VO / Entity 的分工，详见{% post_link backend-five-details '《技术笔记：后端开发中的五个细节》' %} 第一节。
+第一次去 `setmeal` 拿名字、价格这些基本信息。第二次拿同一个套餐 ID 去 `setmeal_dish`，把属于它的几行记录都查出来。然后拼成一个 `SetmealVO` 返回。
+
+```java
+SetmealVO setmealVO = new SetmealVO();
+BeanUtils.copyProperties(setmeal, setmealVO);
+setmealVO.setSetmealDishes(setmealDishes);
+return setmealVO;
+```
+
+对照课程里的写法，它用一次联表查询就拿到了两部分数据。我这里多跑了一次查询，换来的是一边一个套餐、一边一份列表，组装时直接放在一起就行。换成联表查，一份套餐里有三道菜，查询结果里就可能有三行相同的套餐信息，还得把菜品归到同一个对象里。
+
+两种写法我没测过耗时。这里能直接数出来的差别是查了几次。
 
 ## 二、修改套餐（含菜品关系）
 
-修改套餐的逻辑比新增更绕，因为它同时要处理"套餐主表"和"关联表"两边：
-
-1. 根据 id 查询套餐基本信息，`new` 一个 `Setmeal`，把前端传来的 DTO 属性拷贝进去；
-2. 根据套餐 id **删除** `setmeal_dish` 里所有旧的关联记录；
-3. 重新**插入**前端传来的新菜品关系数据。
-
-第 3 步里有一个容易被忽略的点：前端传来的 DTO 里**不一定带** `setmealId`。所以在插入关联表之前，必须用 `forEach` 把套餐 id 回填到每个关联对象上：
+我在原来的笔记里把打开编辑页的那次查询也算进了修改。重新看 `SetmealServiceImpl.update`，保存时第一步就是更新套餐主表。
 
 ```java
-setmealDishes.forEach(item -> item.setSetmealId(id));
+Setmeal setmeal = new Setmeal();
+BeanUtils.copyProperties(setmealDTO, setmeal);
+setmealMapper.update(setmeal);
+setmealDishMapper.deleteBySetmealId(setmealDTO.getId());
 ```
 
-如果漏了这一步，插入的就是 `setmeal_id = NULL` 的孤儿行——数据不报错，但业务上已经脏了。这里其实还有个细节：即使前端可能已经带了 `setmealId`，后端仍要强制覆盖，以服务端为唯一真相源，防漏传、防篡改。另外，`forEach` 里的 lambda 是就地修改对象（引用语义 + 副作用），不需要接收返回值。
+假设原来是「汉堡、薯条」，现在把薯条换成可乐。上面最后一行会把这份套餐原来的两条关系都删掉，连没换的汉堡也一起删了。所以接下来要写回的是「汉堡、可乐」这份**完整列表**。
 
-同样的回填逻辑在新增套餐里也有，但数据来源不同：新增时 `setmealId` 来自 `useGeneratedKeys` 回填的自增主键，修改时来自前端传的 DTO——同一个动作，来源不同，这是设计时要分清的地方。
+```java
+List<SetmealDish> setmealDishes = setmealDTO.getSetmealDishes();
+if (setmealDishes != null && setmealDishes.size() > 0) {
+    setmealDishes.forEach(item -> {
+        item.setSetmealId(setmealDTO.getId());
+    });
+    setmealDishMapper.insertSetmealDish(setmealDishes);
+}
+```
+
+这个方法上有 `@Transactional`。还有个细节容易漏掉。外层 DTO 有套餐 ID，里面每个菜品项却不一定带 `setmealId`，所以插入前我统一填了一次。[新增套餐](/2026/11/24/1c10a398/#四、新增套餐业务与多对多关系)时也要填，区别是新增得等数据库生成 ID。
+
+**如果只改套餐名，能不能省掉菜品列表？**
+
+单看这段代码，删旧关系在判空之前。只要请求按原样走到这里，传 `null` 或空列表都会删掉旧关系，后面又没有新关系可以插入。至于编辑页会不会发这样的请求，还得连着前端的提交逻辑一起看。
 
 ## 三、套餐起售 / 停售
 
-这个接口有两个判断：
+假如套餐里有道菜已经停售，这份套餐还能重新上架吗？
 
-1. **状态合法性判断**：纯内存判断，非法直接返回，不用碰数据库；
-2. **套餐内是否有停售菜品**：这个必须查数据库，所以在 Mapper 里写一个"根据套餐 id 统计停用菜品数量"的方法作为判断条件。
+在 `startOrStop` 里，我先检查状态值，再按 ID 确认套餐还在。前两关过了，才看这句。
 
-两个判断的顺序和第二个判断内部判断顺序有讲究：内存判断放在前面。第二个判断内部判断逻辑借助 `&&` 的短路特性，让"停售"场景直接跳过那次关联查询。这个细节详见{% post_link backend-five-details '《技术笔记：后端开发中的五个细节》' %}第三节。
+```java
+if (StatusConstant.ENABLE.equals(status)
+        && setmealDishMapper.countStopById(id) > 0) {
+    throw new UpdateNotAllowedException(MessageConstant.SETMEAL_ENABLE_FAILED);
+}
+```
 
-最后把前端传来的状态和 id 用 builder 包装成一个对象，调用 update 方法更新，自动填充字段（`update_time`、`update_user`）直接复用 `@AutoFill` 机制即可。
+要起售，才需要关联 `setmeal_dish` 和 `dish`，看看有没有已经停售的菜。只要有一道，就不让上架。如果点的是停售，`&&` 左边已经是 `false`，这次关联查询就省了。前面检查套餐是否存在的查询仍然会执行。
+
+最后把 ID 和状态装进 `Setmeal`，调用 `setmealMapper.update`。这里能复用项目里的 `@AutoFill` 填上更新时间和修改人。
 
 ## 小结
 
-套餐管理这三个接口，本质上是同一个设计思想的三次演练：**把"关系"从主表里拆出去，用关联表存；查询时再组装回 VO，修改时先删后插，起售停售时要跨表校验。** 只要心里有"哪些数据在主表、哪些在关联表、哪些是 join 出来的派生数据"，写起来就不会迷路。
+这两个方向容易绕晕，我把它们记在一起。
+
+- [停售一道菜](/2026/11/24/68719e01/#三、菜品起售停售与套餐联动)，要找出哪些在售套餐里有它。
+- 起售一份套餐，要反过来查它里面还有没有停售的菜。
+
+至于修改时为什么菜品没换也要传回来，看一眼删旧关系的那行代码就明白了。

@@ -1,0 +1,223 @@
+<% const profile = theme.profile || {};
+const posts = new Map(site.posts.toArray().filter(p => p.published).map(p => [String(p.abbrlink),p]));
+function reference(id,section) {
+  const post = posts.get(id);
+  if (!post) return url_for('archives/');
+  return url_for(post.path) + (section && post.content.includes('id="' + section + '"') ? '#' + encodeURIComponent(section) : '');
+} %>
+<div id="skiow-about">
+  <div class="bio">
+    <section class="bio-intro" aria-label="个人介绍">
+      <div class="sign">关于我</div>
+      <h1>你好，我是 <b><%= config.author %></b><em>.</em></h1>
+      <p>我在读大二，学 Java 后端。写<a class="first-post" href="<%= reference('dacfcd5f','') %>">第一篇博客</a>时，我用 Java 跟小站打了声招呼。<span>点一下电脑，</span><span>还能看到那行代码。</span></p>
+      <p>后来写外卖系统，光是「一道菜停售了，<a class="first-post" href="<%= reference('50c4bc3','三、套餐起售-停售') %>">套餐还能上架吗</a>」就记了一小节。</p>
+      <div class="contacts">
+        <% if (profile.github) { %>
+        <div class="contact">
+          <a href="https://github.com/<%= profile.github %>" aria-label="GitHub 主页 <%= profile.github %>" target="_blank" rel="noopener noreferrer">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .8C5.64.8.5 5.94.5 12.3c0 5.08 3.29 9.39 7.86 10.92.58.11.79-.25.79-.55l-.02-2.14c-3.2.68-3.87-1.36-3.87-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.28-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.97 10.97 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.76.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.26 5.68.42.36.78 1.06.78 2.14l-.01 3.15c0 .3.21.67.8.55 4.56-1.53 7.85-5.84 7.85-10.92C23.5 5.94 18.36.8 12 .8Z"/></svg>
+            <span>github.com/<%= profile.github %></span>
+          </a>
+          <button type="button" class="copy-account" aria-label="复制 GitHub 主页地址" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15.5 5.5A2.5 2.5 0 0 0 13 3H5.5A2.5 2.5 0 0 0 3 5.5V13a2.5 2.5 0 0 0 2.5 2.5"/></svg></button>
+        </div>
+        <% } %>
+        <% if (profile.email) { %>
+        <div class="contact">
+          <a href="mailto:<%= profile.email %>">
+            <svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none"><rect x="1.5" y="4" width="21" height="16" rx="2.2"/><path d="m2.5 5.3 9.5 8 9.5-8"/></svg>
+            <span><%= profile.email %></span>
+          </a>
+          <button type="button" class="copy-account" aria-label="复制联系邮箱" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15.5 5.5A2.5 2.5 0 0 0 13 3H5.5A2.5 2.5 0 0 0 3 5.5V13a2.5 2.5 0 0 0 2.5 2.5"/></svg></button>
+        </div>
+        <% } %>
+        <span class="copied" role="status"></span>
+      </div>
+    </section>
+    <div class="coast" aria-label="窗边书桌的倒影延伸到海边，银发女孩靠着栏杆，望向远处的海面。">
+      <div class="by-the-window">
+      <div class="painting" aria-hidden="true"></div>
+      <%- partial('_partial/study') %>
+      <div class="wash" aria-hidden="true"></div>
+      <div class="paper-at-window" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 180 106">
+<path fill="var(--wing,#dafcf7)" d="M2 51 177 3 119 101 82 65Z"/>
+<path fill="var(--fold,#3dbda4)" d="M2 51 177 3 65 63 71 95Z"/>
+<path fill="var(--shade,#137a75)" d="M71 95 66 62 177 3 83 65Z"/>
+<path fill="var(--tip,#94ead8)" d="M71 95 83 65 100 82Z"/>
+<path d="M2 51 177 3 83 65" stroke="white" fill="none" stroke-width="1.8"/>
+</svg></div>
+      <canvas aria-hidden="true" class="mesh"></canvas>
+      <svg class="glints" viewBox="0 0 1254 1254" aria-hidden="true">
+        <g fill="none" stroke-linecap="round">
+          <path d="M759 259h10m-13 6h18m-14 6h8m-15 6h20" stroke="#ffdf9f" stroke-width="1.7"/>
+          <path d="M712 286h13m53 9h25m-46 15h13M512 312h25" stroke="var(--light)" stroke-width="1.2"/>
+          <path d="M746 292h8m-3 9h14m-3 20h13m21-29h8" stroke="#ffe8a9" stroke-width="1.7"/>
+        </g>
+        <g class="wish">
+          <defs><linearGradient id="harbor-streak"><stop stop-color="#fff9bf" stop-opacity="0"/><stop offset="1" stop-color="#ffefb3"/></linearGradient></defs>
+          <g transform="translate(244 524) rotate(-25)">
+            <path d="M-222 0 0-1.7V1.7Z" fill="url(#harbor-streak)"/>
+            <circle r="3.8" fill="#fffadc"/>
+            <path d="M-12 0Q0 0 0-15Q0 0 12 0Q0 0 0 15Q0 0-12 0" fill="white"/>
+          </g>
+        </g>
+      </svg>
+      <button type="button" class="terminal" aria-pressed="false" aria-label="查看第一篇博客的 Java 代码">
+        <span class="greeting"><span>› </span>Hello, <span class="blog-name">MyBlog!</span><i></i></span>
+        <span class="javaLine" hidden>System.out.<b>println</b>(<br>　<em>"Hello, MyBlog!"</em><br>);</span>
+      </button>
+      <code class="margin-note" aria-hidden="true">System.out<br> .<b>println</b>(<br><em>"Hello, MyBlog!"</em><br>);</code>
+      </div>
+      <button type="button" class="knot" data-scenelet="breeze" aria-label="发饰彩蛋，看看海边这位是谁" aria-pressed="false" aria-controls="skiow-portrait-story">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <circle cx="32" cy="32" r="30" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 6" stroke="#fff5b4"/>
+          <g class="shine">
+            <path d="M54-9C55 5 57 8 69 9 57 10 55 13 54 28 53 13 51 10 39 9 51 8 53 5 54-9Z" fill="#ffdf87" stroke="#715828" stroke-width=".9"/>
+            <path fill="white" d="M54 0Q54 9 62 9 54 10 54 19 53 9 46 9 54 9 54 0"/>
+            <path d="M68-7v8m-4-4h8" stroke="#fff9d7" stroke-linecap="round" stroke-width="1.9"/>
+          </g>
+        </svg>
+      </button>
+    </div>
+    <section class="offhours" aria-label="写代码之外">
+      <h2 class="sign">写代码之外</h2>
+      <div class="margins">
+        <div class="caption">
+          <h3><button class="sceneCue" data-scenelet="breeze" aria-pressed="false" aria-controls="skiow-portrait-story" aria-label="二次元，看看为什么选了她">二次元
+            <svg viewBox="0 0 38 25" aria-hidden="true"><path d="M1 22Q14 12 24 11M12 22l7-5M29 2q-1 8-9 9 8-1 9 8 0-8 7-9-7 0-7-8Z"/></svg>
+          </button></h3>
+          <p id="skiow-portrait-story" aria-live="polite" aria-atomic="true">
+            <span aria-hidden="false">我喜欢二次元里的角色。做博客的时候，也想给她留个能看见海的位置。</span>
+            <span aria-hidden="true">海边这位是 <strong>ChatGPT</strong>。我常用 <strong>Codex</strong> 写代码，用久了就有了感情。</span>
+          </p>
+        </div>
+        <div class="caption editing">
+          <h3><button class="sceneCue" data-scenelet="cut" aria-label="剪视频，试着把画面切在鼓点上" aria-expanded="false" aria-controls="sk-cuts">剪视频
+            <svg viewBox="0 0 38 25" aria-hidden="true"><path d="M3 11v3m4-8v13m4-17v21m4-14v8m4-6v3m4-9v15m4-11v8m4-7v4m4-1v1"/></svg>
+          </button><span class="edit-tools" hidden>
+            <button class="replay" type="button" aria-label="暂停预览"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5V19M17 5V19" stroke-width="3"/></svg></button>
+            <button class="unmute" type="button" aria-label="开启鼓声" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="quiet" d="M16 10L21 15M21 10L16 15"/><path class="sound" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg><span>鼓声</span></button>
+          </span></h3>
+          <div class="takes">
+            <p>我会把同一个镜头挪来挪去，直到画面刚好踩在鼓点上。</p>
+            <div id="sk-cuts" data-drum="<%= url_for('tide/beat.wav') %>" hidden>
+              <div class="beat-work">
+                <div class="monitor" role="img" aria-label="根据切点，从窗外的纸飞机切换到桌上的纸船"></div>
+                <div class="soundtrack">
+                  <div class="rhythm" aria-hidden="true">
+                    <svg viewBox="0 0 240 42" preserveAspectRatio="none"><g fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1 19.8v2.4 M3 19.8v2.4 M5 19.8v2.4 M7 19.8v2.4 M9 19.8v2.4 M11 19.8v2.4 M13 19.8v2.4 M15 19.8v2.4 M17 19.8v2.4 M19 19.8v2.4 M21 19.8v2.4 M23 19.8v2.4 M25 19.8v2.4 M27 19.8v2.4 M29 19.8v2.4 M31 19.8v2.4 M33 19.8v2.4 M35 19.8v2.4 M37 19.8v2.4 M39 19.8v2.4 M41 11.6v18.8 M43 5.9v30.3 M45 5.8v30.4 M47 8.8v24.4 M49 14.6v12.8 M51 15.8v10.5 M53 17.3v7.4 M55 18.8v4.5 M57 18.9v4.1 M59 19.8v2.4 M61 19.8v2.4 M63 19.8v2.4 M65 19.8v2.4 M67 19.8v2.4 M69 19.8v2.4 M71 19.8v2.4 M73 19.8v2.4 M75 19.8v2.4 M77 19.8v2.4 M79 19.8v2.4 M81 19.8v2.4 M83 19.8v2.4 M85 19.8v2.4 M87 19.8v2.4 M89 19.8v2.4 M91 19.8v2.4 M93 19.8v2.4 M95 19.8v2.4 M97 19.8v2.4 M99 19.8v2.4 M101 19.8v2.4 M103 19.8v2.4 M105 19.8v2.4 M107 19.8v2.4 M109 19.8v2.4 M111 19.8v2.4 M113 19.8v2.4 M115 19.8v2.4 M117 19.8v2.4 M119 19.8v2.4 M121 11.6v18.8 M123 5.9v30.3 M125 5.8v30.4 M127 8.8v24.4 M129 14.6v12.8 M131 15.8v10.5 M133 17.3v7.4 M135 18.8v4.5 M137 18.9v4.1 M139 19.8v2.4 M141 19.8v2.4 M143 19.8v2.4 M145 19.8v2.4 M147 19.8v2.4 M149 19.8v2.4 M151 19.8v2.4 M153 19.8v2.4 M155 19.8v2.4 M157 19.8v2.4 M159 19.8v2.4 M161 19.8v2.4 M163 19.8v2.4 M165 19.8v2.4 M167 19.8v2.4 M169 19.8v2.4 M171 19.8v2.4 M173 19.8v2.4 M175 19.8v2.4 M177 19.8v2.4 M179 19.8v2.4 M181 19.8v2.4 M183 19.8v2.4 M185 19.8v2.4 M187 19.8v2.4 M189 19.8v2.4 M191 19.8v2.4 M193 19.8v2.4 M195 19.8v2.4 M197 19.8v2.4 M199 19.8v2.4 M201 11.6v18.8 M203 5.9v30.3 M205 5.8v30.4 M207 8.8v24.4 M209 14.6v12.8 M211 15.8v10.5 M213 17.3v7.4 M215 18.8v4.5 M217 18.9v4.1 M219 19.8v2.4 M221 19.8v2.4 M223 19.8v2.4 M225 19.8v2.4 M227 19.8v2.4 M229 19.8v2.4 M231 19.8v2.4 M233 19.8v2.4 M235 19.8v2.4 M237 19.8v2.4 M239 19.8v2.4"/></g></svg>
+                    <span class="pulse p1"></span><span class="pulse p2"></span><span class="pulse p3"></span>
+                    <i class="beat-needle"></i><i class="cut-pin"></i>
+                  </div>
+                  <input class="trim" type="range" aria-label="调整切镜时间，按左右键每次移动一帧" min="-12" max="12" value="5" step="1">
+                </div>
+              </div>
+              <div class="mixline"><span class="cut-hint">拖动切点</span><output class="timing" aria-live="polite">晚了 5 帧</output><button type="button" class="align-beat">对齐鼓点</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="caption">
+          <h3><button class="sceneCue" data-scenelet="launch" aria-label="折腾博客，放飞纸飞机">折腾博客
+            <svg viewBox="0 0 38 25" aria-hidden="true"><path d="M2 11 36 2 24 23l-8-8ZM16 15 36 2 13 14l1 8 5-4"/></svg>
+          </button></h3>
+          <p>本来只想改改首页，后来又给天上的纸飞机配了一艘纸船。</p>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="cove" aria-hidden="true">
+    <canvas class="drift"></canvas>
+    <svg class="flightpath" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-dasharray="3.5 6" stroke-linecap="round"/></svg>
+    <div class="glider"><svg aria-hidden="true" viewBox="0 0 180 106">
+<path fill="var(--wing,#dafcf7)" d="M2 51 177 3 119 101 82 65Z"/>
+<path fill="var(--fold,#3dbda4)" d="M2 51 177 3 65 63 71 95Z"/>
+<path fill="var(--shade,#137a75)" d="M71 95 66 62 177 3 83 65Z"/>
+<path fill="var(--tip,#94ead8)" d="M71 95 83 65 100 82Z"/>
+<path d="M2 51 177 3 83 65" stroke="white" fill="none" stroke-width="1.8"/>
+</svg></div>
+  </div>
+  <div class="logbook">
+    <section class="journal" aria-label="学习经历">
+      <h2>学习经历</h2>
+      <ol>
+        <li><time datetime="2026-11">2026.11</time><div>
+          <h3><a href="<%= reference('be6ecfd8','解题思路') %>">复习链表时，记住了一道题</a></h3>
+          <p>「你走你的路，走完走我的。」我给找链表交点的这个解法起了个名字，叫「浪漫双指针」。</p>
+        </div></li>
+        <li><time datetime="2026-12">2026.12</time><div>
+          <h3><a href="<%= reference('7b46a8e2','三、必须记住的默认值与陷阱') %>">顺着报错学 Spring MVC</a></h3>
+          <p>查历史订单时，漏传了 page，后端会直接查第一页吗？我把几种写法放在一起比了比。</p>
+        </div></li>
+        <li><span class="today">最近</span><div>
+          <h3><a href="<%= reference('e4cccf4f','三、抛了异常，订单就一定没被改过吗？') %>">给支付逻辑补上单元测试</a></h3>
+          <p>查不到订单，后面的更新还会执行吗？我用 Mockito 让查询返回空值，再看更新方法有没有被调用。</p>
+        </div></li>
+      </ol>
+    </section>
+    <section class="toolbox" aria-label="技术栈">
+      <div class="inkTitle"><h2>技术栈</h2>
+        <svg class="mug" viewBox="0 0 164 98" fill="none" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+          <g stroke="currentColor" stroke-width="1.15">
+            <path d="M15 81Q45 88 95 89L151 78M19 82L4 84 57 90 97 92 139 85" opacity=".37"/>
+            <path d="M36 58L98 51 153 63 91 80 22 67Q14 68 15 74Q15 80 20 81L90 89 154 73M91 80Q87 85 90 89M150 64Q147 69 151 73M18 71L86 82M91 86L150 70" fill="var(--back)"/>
+            <path d="M34 50 95 41 150 51 89 67 25 57Q19 60 22 65L87 74 150 59M89 67L87 73M147 52Q145 55 149 59M92 69L140 56M90 71L146 57M25 61L81 69" fill="var(--back)"/>
+            <path d="M31 62L36 58M36 63L41 59M41 63L46 60M47 65L52 61M54 66L58 62M60 66L65 63M66 67L71 64M73 68L77 65M91 76L137 64M95 78L140 66M19 75L34 77M100 82L128 75" opacity=".65"/>
+            <path d="M122 60L121 72 116 69 110 75 111 63" fill="var(--pencil)" stroke="var(--pencil)"/>
+            <path d="M47 46Q76 37 117 47Q136 54 88 59Q33 58 47 46Z" fill="var(--back)"/>
+            <path d="M48 48Q77 61 119 49M58 52Q104 58 111 50M102 27C133 15 131 43 102 44L103 40C119 39 124 25 105 32" stroke-width="1.55"/>
+            <path d="M57 25Q59 44 69 50Q85 55 98 49Q104 40 107 24Z" fill="var(--back)" stroke-width="1.6"/>
+            <ellipse cx="82" cy="24.6" rx="25.3" ry="6.3" fill="var(--back)" stroke-width="1.6"/>
+            <path d="M61 27Q78 19 104 26Q85 33 61 27" fill="var(--pencil)" stroke-width=".8"/>
+            <path d="M61 32L63 38M64 33L67 43M67 35L70 46M70 36L73 47M73 39L75 47M76 43L78 49M79 45L81 49" stroke-width=".8" opacity=".8"/>
+            <g stroke="var(--sea)" fill="var(--sea)" stroke-width=".7">
+              <path d="M82 47Q92 43 96 33M91 40Q91 31 86 33Q84 35 91 40M89 43Q79 37 79 41Q80 44 89 43M90 43Q99 37 99 42Q98 45 90 43"/>
+            </g>
+          </g>
+          <g class="steam" stroke="var(--pencil)" stroke-width="1.4"><path d="M75 20C68 13 87 12 79 3M84 16C82 13 92 11 88 6"/></g>
+        </svg>
+      </div>
+      <div class="tool-choices" role="group" aria-label="选择一项技术，了解我用它做了什么">
+        <button type="button" data-tech="java" aria-pressed="true">Java</button>
+        <button type="button" data-tech="boot" aria-pressed="false">Spring Boot</button>
+        <button type="button" data-tech="mybatis" aria-pressed="false">MyBatis</button>
+        <button type="button" data-tech="redis" aria-pressed="false">Redis</button>
+        <button type="button" data-tech="mock" aria-pressed="false">Mockito</button>
+        <button type="button" data-tech="hexo" aria-pressed="false">Hexo</button>
+      </div>
+      <div class="tool-note" aria-live="polite">
+        <div data-use="java">
+          <code><i>System</i>.out.<b>println</b>(<br>  <em>"Hello, MyBlog!"</em><br>);</code>
+          <p>这是我在第一篇博客里写的那句 Java。现在往上翻，还能在书桌上找到它。</p>
+          <a class="note-link" href="<%= reference('dacfcd5f','') %>">读第一篇博客 →</a>
+        </div>
+        <div data-use="boot" hidden>
+          <code><b>@RequestParam</b>(<br>  defaultValue = <em>"1"</em><br>) <i>int</i> page</code>
+          <p>历史订单接口要求传页码。如果想让它在没传页码时查第一页，可以这样写。</p>
+          <a class="note-link" href="<%= reference('7b46a8e2','三、必须记住的默认值与陷阱') %>">看参数的默认值 →</a>
+        </div>
+        <div data-use="mybatis" hidden>
+          <code><b>select</b> * <b>from</b> orders<br><b>where</b> number = <em>#{orderNumber}</em><br>  <b>and</b> user_id = <em>#{userId}</em></code>
+          <p>查单的时候，最后这个条件挺关键。顺着 Mapper 翻到 SQL，才看得出这次查的是谁的订单。</p>
+          <a class="note-link" href="<%= reference('e4cccf4f','二、为什么不能在方法里统一取当前用户') %>">看两条查单路径 →</a>
+        </div>
+        <div data-use="redis" hidden>
+          <code><b>SET</b> shopStatus <em>1</em><br><b>GET</b> shopStatus<br><i>→</i> <em>"1"</em></code>
+          <p>商家开店时写入 1。小程序下次查询营业状态，读的也是 Redis 里的 shopStatus。</p>
+          <a class="note-link" href="<%= reference('d1134714','状态用-Redis-存储') %>">看店铺营业状态 →</a>
+        </div>
+        <div data-use="mock" hidden>
+          <code><b>verify</b>(orderMapper, <em>never()</em>)<br>  .<b>update</b>(any(Orders.<i>class</i>));</code>
+          <p>查不到订单时，光看有没有抛异常还不够。我加了这句，确认更新方法一次都没被调用。</p>
+          <a class="note-link" href="<%= reference('e4cccf4f','三、抛了异常，订单就一定没被改过吗？') %>">读支付测试手记 →</a>
+        </div>
+        <div data-use="hexo" hidden>
+          <code><i>$</i> hexo <b>new</b> <em>"文章名"</em><br><i>$</i> hexo <b>s</b></code>
+          <p>这个站用 Hexo 搭的。写完一篇 Markdown，先在本地读一遍，再把它发出来。</p>
+          <a class="note-link" href="<%= reference('32aefb93','二、-环境准备与本地跑通') %>">看博客搭建经过 →</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<script defer src="<%= url_for('tide/about.js') %>"></script>
+<script defer src="<%= url_for('tide/cut.js') %>"></script>

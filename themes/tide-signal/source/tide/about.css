@@ -1,0 +1,369 @@
+/* Two views of the same waterfront. The right-hand text and left-hand portrait share its reflection. */
+body:has(#main #skiow-about) { background:var(--sea) }
+body:has(#main #skiow-about) .end { margin-top:0 }
+#skiow-about {
+  --back:#06131d; --fg:#f5f6f4; --body:#d3e0e5; --secondary:#a7c2cb; --sea:#75ffce;
+  --stock:#011b32; --light:#a1f5df; --edge:#011b3200; --felt:#011b32c7;
+  --paint:url(study-night.webp); --journal:#9fb8c4; --pencil:#ffd299;
+  --sans:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --wood-lit:#225157; --wood:#0d2d39; --metal-lit:#598986; --metal:#21515d; --metal-edge:#12313d;
+  --lamplight:#ffd093; --shadow:#051825; --rim:#95cfca; --keycap:#0d2631;
+  position:relative; container-type:inline-size; overflow:clip; isolation:isolate;
+  margin:auto; max-width:1660px; color:var(--body); font:400 16px/1.84 var(--sans);
+  background:radial-gradient(ellipse 53% 26% at 73% 12%,var(--air),transparent),var(--back);
+}
+[data-tide=day] #skiow-about {
+  --back:#f7fbfa; --fg:#112f40; --body:#23424f; --secondary:#405f6b; --sea:#007064;
+  --stock:#fff1dc; --light:#00655a; --edge:#fff1dc00; --felt:#fff1dcd9;
+  --paint:url(study-day.webp); --journal:#476373; --pencil:#a4481c;
+  --wood-lit:#f4d7ab; --wood:#faecd8; --metal-lit:#fdfdfa; --metal:#d8ecec; --metal-edge:#77a4a9;
+  --lamplight:#fff8d8; --shadow:#95795a70; --rim:#507f85; --keycap:#426370;
+}
+@media(max-width:685px) {
+  #skiow-about { background:linear-gradient(var(--back),var(--stock) 24%,var(--stock) 43%,var(--back) 68%) }
+}
+#skiow-about [hidden] { display:none !important }
+#skiow-about .logbook { margin-inline:6.3% }
+/* The window and the clickable objects share a 1000-unit square. */
+#skiow-about .by-the-window { position:absolute; right:1%; top:2.7%; width:88%; height:88% }
+#skiow-about .desk-scene { position:absolute; inset:0 auto auto 0; width:100%; height:48.4%; pointer-events:none;
+  mask-image:linear-gradient(black 77%,transparent); }
+#skiow-about .desk-boat { position:absolute; left:43.9%; top:24.3%; width:16.64%; aspect-ratio:520/340; touch-action:manipulation }
+#skiow-about .desk-boat svg { display:block; width:100%; height:100%; overflow:visible }
+#skiow-about .desk-boat .draft-lines { opacity:0 }
+#skiow-about .desk-boat:is(:hover,:focus-visible,:active) .draft-lines { opacity:.98 }
+#skiow-about .desk-boat:focus-visible { outline:2px solid var(--sea); outline-offset:1px }
+@media(prefers-reduced-motion:no-preference) {
+  #skiow-about .draft-lines { transition:opacity .24s,stroke-dashoffset .36s; stroke-dashoffset:12 }
+  #skiow-about .desk-boat:is(:hover,:focus-visible,:active) .draft-lines { stroke-dashoffset:0 }
+}
+#skiow-about .first-post { color:var(--sea); text-decoration:underline dotted 1px; text-underline-offset:.25em; white-space:nowrap }
+#skiow-about .first-post:hover { text-decoration-style:solid }
+#skiow-about .contacts { margin-top:1.15cqw; position:relative; z-index:3 }
+#skiow-about .contact { display:flex; align-items:center; gap:.2em; color:var(--fg); font:500 clamp(13px,1.42cqw,19px)/1.25 var(--mono) }
+#skiow-about .contact a { display:inline-flex; align-items:center; gap:.7em; min-height:42px; white-space:nowrap }
+#skiow-about .contact a:hover,#skiow-about .note-link { color:var(--sea) }
+#skiow-about .contact a svg { width:1.3em; height:1.3em }
+#skiow-about .contact .copy-account { color:var(--secondary); width:44px; display:grid; place-items:center }
+#skiow-about .contact .copy-account:hover { color:var(--sea) }
+#skiow-about .copy-account svg { width:17px }
+#skiow-about .copied { position:absolute; top:100%; left:0; z-index:2; font-size:13px; line-height:1.5; color:var(--sea); background:var(--stock) }
+#skiow-about .note-link { display:inline-flex; min-height:44px; align-items:center; margin-top:.56em; font-size:clamp(14px,1.35cqw,17px) }
+#skiow-about .note-link:hover, #skiow-about .journal a:hover { text-decoration:underline; text-underline-offset:.24em; color:var(--sea) }
+#skiow-about h1,#skiow-about h2,#skiow-about h3,#skiow-about p{margin:0;padding:0;color:inherit;font:inherit}
+#skiow-about button{background:none;border:0;border-radius:0;appearance:none;min-height:44px;color:inherit;text-align:inherit;font:inherit;letter-spacing:inherit;padding:0;margin:0;transition:color .2s}
+#skiow-about button:hover{color:var(--sea)}
+#skiow-about button:focus-visible{outline:2px solid var(--sea);outline-offset:3px;border-radius:3px}
+#skiow-about .bio{position:relative;display:grid;grid-template-columns:1fr;isolation:isolate;margin-top:clamp(-4.2cqw,64px - 8.1cqw,1cqw);min-height:99cqw;align-content:start}
+#skiow-about .coast{position:absolute;top:0;left:0;width:100%;aspect-ratio:1;isolation:isolate}
+#skiow-about .painting,#skiow-about .wash,#skiow-about .glints{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#skiow-about .painting {
+  background:var(--paint) center / 100% 100% no-repeat; filter:saturate(.8);
+  mask-image:linear-gradient(transparent 3%,black 10%,black 21.6%,transparent 27.7%),
+    linear-gradient(90deg,transparent 35%,black 47%,black 66%,transparent 70.6%);
+  mask-composite:intersect;
+}
+#skiow-about .bio-intro,#skiow-about .offhours{position:relative;z-index:1;min-width:0}
+#skiow-about .bio-intro{margin:0 0 0 6.3%;width:36%;min-height:49cqw;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:4.4cqw 0 8.2cqw;pointer-events:none}
+#skiow-about .bio-intro>*{pointer-events:auto}
+#skiow-about .bio-intro h1{font:680 4.06cqw/1.3 var(--sans);color:var(--fg);letter-spacing:-.055em;margin:.39em 0 .58em;white-space:nowrap}
+#skiow-about .bio-intro p{font:400 clamp(15px,1.67cqw,22px)/1.85 var(--sans);max-width:19em;text-wrap:balance}
+#skiow-about .bio-intro p+p{margin-top:.5em}
+#skiow-about .bio-intro p span{white-space:nowrap}
+#skiow-about .sign{display:flex;align-items:center;gap:10px;font:600 clamp(14px,1.55cqw,20px)/1.56 var(--sans);color:var(--sea);letter-spacing:.07em}
+#skiow-about .sign svg{width:2.04em}
+#skiow-about .bio-intro h1 b{font:720 1.12em/1 Arial,var(--sans);letter-spacing:-.06em}
+#skiow-about .bio-intro h1 em{font-style:normal;color:var(--sea);font-family:Arial,sans-serif}
+#skiow-about p{color:var(--body);font-size:clamp(16px,1.7cqw,21px);line-height:1.87;text-wrap:pretty;overflow-wrap:anywhere}
+#skiow-about p+p{margin-top:.75em}
+#skiow-about code{background:none;color:var(--light);font:400 1em var(--mono);letter-spacing:0;padding:0}
+#skiow-about button.terminal{position:absolute;top:13.4%;left:72%;width:20.7%;height:15.1%;color:#d6fff7;display:grid;place-items:center;border-radius:2%;transform-origin:top left;transform:matrix(1,.029,-.227,1,0,0);font:500 1.55cqw/1.45 var(--mono);transition:background .32s,color .2s;min-height:0}
+#skiow-about button.terminal:hover{background:#7affdc0a;color:#fff}
+#skiow-about button.terminal:focus-visible{outline:2px solid #89ffee;outline-offset:1px}
+#skiow-about .greeting{white-space:nowrap}
+#skiow-about code.margin-note{display:none}
+#skiow-about .greeting span:first-child{color:#7affd8}
+#skiow-about .javaLine{font-size:.87em;line-height:1.55;color:#cbf2ef}
+#skiow-about .greeting i{display:inline-block;margin-left:3px;width:.42em;height:.96em;background:#75ffce;vertical-align:middle;animation:sk-caret 1.36s steps(1) infinite}
+@keyframes sk-caret{0%,54%{opacity:1}55%,100%{opacity:0}}
+#skiow-about .javaLine em{color:#ffcf98;font-style:normal}
+#skiow-about .javaLine b{font-weight:400;color:#7df7d3}
+#skiow-about h2.sign{font-weight:650;color:var(--fg);font-size:clamp(21px,2.36cqw,29px);line-height:1.4;letter-spacing:.01em;gap:.52em}
+#skiow-about h2.sign svg{width:1.35em;color:var(--sea)}
+#skiow-about .offhours{margin-left:55%;width:38.7%;padding:5.3cqw 0 4.3cqw}
+#skiow-about #skiow-portrait-story strong{color:var(--light);font-weight:600}
+#skiow-about #skiow-portrait-story{display:grid}
+#skiow-about #skiow-portrait-story span{grid-area:1/1;min-width:0;opacity:1}
+#skiow-about #skiow-portrait-story [aria-hidden=true]{visibility:hidden;opacity:0}
+/* Keep the sparkle on the same point (19.96%,55.34%) of the portrait crop. */
+#skiow-about button.knot{position:absolute;left:17.964%;top:61.806%;width:max(5.9%,44px);height:auto;aspect-ratio:1;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;color:#fcf2c4}
+#skiow-about .knot svg{width:max(5.8cqw,26px);height:auto;overflow:visible;display:block;filter:drop-shadow(0 1px 1px #120c4b88);pointer-events:none}
+#skiow-about .knot circle{opacity:0}
+#skiow-about .knot .shine{opacity:.52;transform-origin:54px 9px;transform:scale(.78)}
+#skiow-about .coast.show-story .knot .shine{opacity:1;transform:scale(1.25)}
+#skiow-about .coast.show-story .knot circle{opacity:.96}
+#skiow-about .coast.show-story+.offhours [data-scenelet=breeze]{color:var(--sea)}
+@keyframes sk-pin-flicker{0%,100%{opacity:.13;transform:scale(.56)}55%{opacity:1;transform:scale(1.16)}}
+@keyframes sk-pin-wink{0%,100%{transform:scale(1.05) rotate(0)}48%{transform:scale(1.48) rotate(15deg)}}
+@media(prefers-reduced-motion:no-preference){
+ #skiow-about .knot circle{transition:opacity .22s}
+ #skiow-about .knot .shine{animation:sk-pin-flicker 3.5s ease-in-out infinite}
+ #skiow-about .coast.show-story .knot .shine{animation:sk-pin-wink 1.48s ease-in-out infinite}
+ #skiow-about #skiow-portrait-story span{transition:opacity .18s ease-in}
+}
+#skiow-about .offhours h2.sign{font-size:clamp(22px,2.63cqw,36px);letter-spacing:.025em}
+#skiow-about .margins{display:grid;gap:1.38cqw;margin-top:1.65cqw}
+#skiow-about .caption h3 button{display:inline-flex;align-items:center;gap:.6em;line-height:1.5;letter-spacing:.02em}
+#skiow-about .caption h3 button svg{display:block;width:1.47em;height:1em;fill:none;stroke:var(--pencil);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .32s}
+#skiow-about .caption h3 button:hover svg{transform:translate(3px,-2px)}
+#skiow-about .margins .caption p{margin:0;line-height:1.86;color:var(--body);text-wrap:balance}
+[data-tide=day] #skiow-about .glints .wish{filter:drop-shadow(1px 1px 2px #397f89)}
+#skiow-about .glints g:first-child>path{opacity:.55}
+@keyframes harborSpark{0%,100%{opacity:.23}50%{opacity:.92}}
+@keyframes harborStreak{0%{opacity:0;transform:translate(-130px,63px)}27%{opacity:1}74%{opacity:1}100%{opacity:0;transform:translate(300px,-140px)}}
+@media(prefers-reduced-motion:no-preference){
+  #skiow-about .glints g:first-child>path{animation:harborSpark 3.6s ease-in-out infinite}
+  #skiow-about .glints g:first-child>path:nth-child(2){animation-delay:-2.45s}
+  #skiow-about .glints g:first-child>path:nth-child(3){animation-delay:-1.17s}
+  #skiow-about .coast[data-playing=breeze] .glints .wish{animation:harborStreak 1.75s ease both}
+}
+#skiow-about .caption h3,#skiow-about .journal h3{font-weight:600;font-size:clamp(18px,1.97cqw,24px);line-height:1.5;color:var(--fg);letter-spacing:.01em}
+#skiow-about .caption p,#skiow-about .journal p,#skiow-about .tool-note p{font-size:clamp(15px,1.58cqw,19px);line-height:1.84;color:var(--body);margin:.43em 0 0}
+@container(max-width:830px){
+  #skiow-about .bio-intro{min-height:49cqw;padding-top:5cqw;padding-bottom:7.2cqw;width:34%}
+  #skiow-about .bio-intro p{line-height:1.71}
+  #skiow-about .bio-intro h1{margin:.27em 0 .41em}
+  #skiow-about .offhours{margin-left:56%;width:39%}
+  #skiow-about .offhours h2.sign{font-size:21px}
+  #skiow-about .margins{gap:.8cqw;margin-top:1.15cqw}
+  #skiow-about .margins .caption p{line-height:1.72}
+  #skiow-about .margins .caption h3{font-size:17px}
+  #skiow-about button.terminal{font-size:1.78cqw}
+}
+@container(max-width:685px){
+  #skiow-about .logbook{margin-inline:5.5%}
+  #skiow-about .bio{display:flex;flex-direction:column;min-height:0;margin-top:0;background:linear-gradient(var(--stock) 81%,transparent)}
+  #skiow-about .bio-intro{min-height:auto;padding:24px 0 0;margin:0 5.5%;width:auto}
+  #skiow-about .bio-intro h1{font-size:clamp(29px,8cqw,38px);margin:.28em 0 .38em}
+  #skiow-about .bio-intro p{font-size:16px;line-height:1.85}
+  #skiow-about .coast{position:relative;flex:none;margin-top:-1.7cqw}
+  #skiow-about .greeting{white-space:normal;text-align:center}
+  #skiow-about .greeting span:first-child{display:none}
+  #skiow-about .greeting .blog-name::before{display:block;content:""}
+  #skiow-about .terminal .javaLine{font-size:1.81cqw;line-height:1.35}
+  #skiow-about .terminal[aria-pressed=true]+.margin-note{display:block;position:absolute;top:9.5%;left:4.3%;font:500 clamp(11px,3.77cqw,18px)/1.36 var(--mono);color:var(--fg);white-space:pre}
+  #skiow-about .margin-note b{color:var(--sea);font-weight:500}
+  #skiow-about .margin-note em{color:var(--pencil);font-style:normal}
+  #skiow-about .offhours{position:relative;padding:0;margin:0 5.5%;width:auto}
+  #skiow-about .offhours h2.sign{position:absolute;right:0;top:-26cqw;gap:2cqw;flex-direction:column;align-items:flex-start;font-size:5.1cqw}
+  #skiow-about .margins{margin:0;gap:13px}
+  #skiow-about .margins .caption p{line-height:1.8}
+  #skiow-about .margins .caption h3{font-size:17.5px}
+}
+@media(prefers-reduced-motion:reduce){#skiow-about .greeting i{animation:none}}
+#skiow-about .glints .wish{opacity:0}
+
+#skiow-about .bio-intro .sign{font-size:clamp(13px,1.42cqw,18px);color:var(--sea);font-weight:600;letter-spacing:.09em}
+#skiow-about .bio-intro .sign:before{content:"";width:2.85cqw;height:2px;background:currentColor}
+#skiow-about .coast .painting:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 3.3% 2.55% at 60% 9.7%,#052f56 0 69%,transparent 100%)}
+[data-tide=day] #skiow-about .coast .painting:after{background:radial-gradient(ellipse 3.3% 2.55% at 60% 9.7%,#81d3fa 0 70%,transparent 100%)}
+#skiow-about .coast:before {
+  content:""; position:absolute; left:0; top:12%; width:90%; height:90%; pointer-events:none;
+  background:var(--paint) center / 100% 100% no-repeat;
+  mask-image:linear-gradient(transparent 34%,black 42%,black 85%,transparent 96%),linear-gradient(90deg,black 35%,transparent 60%);
+  mask-composite:intersect;
+}
+#skiow-about .mesh {
+  position:absolute; pointer-events:none; width:89%; height:10%; left:-13%; top:42%; opacity:.86;
+  mask-image:linear-gradient(90deg,black 48%,transparent),linear-gradient(transparent,black 36%,black 68%,transparent);
+  mask-composite:intersect;
+}
+#skiow-about .paper-at-window{position:absolute;left:57.65%;top:8.36%;width:4.68%;transform:rotate(-1deg);transform-origin:center;pointer-events:none;filter:drop-shadow(0 2px 6px #79ffdc66)}
+#skiow-about .paper-at-window svg,#skiow-about .glider svg{display:block;width:100%;height:auto}
+#skiow-about .offhours h2.sign{font-weight:650;letter-spacing:-.025em}
+#skiow-about .margins .caption button{color:var(--fg);font-weight:550}
+#skiow-about .margins .caption button:is(:hover,:focus-visible,[aria-pressed=true],[aria-expanded=true]){color:var(--sea)}
+#skiow-about .editing h3{display:flex;justify-content:space-between;align-items:center}
+#skiow-about .edit-tools{display:flex;align-items:center}
+#skiow-about .caption .edit-tools button{display:flex;align-items:center;justify-content:center;width:auto;min-width:44px;min-height:44px;gap:5px;font:500 13px/1.25 var(--sans);color:var(--secondary)}
+#skiow-about .caption .edit-tools svg{color:inherit;stroke:currentColor;width:17px;height:17px;transform:none}
+#skiow-about .unmute[aria-pressed=true] .quiet,#skiow-about .unmute[aria-pressed=false] .sound{display:none}
+#skiow-about #sk-cuts{--at:60.42%;--head:0%;--strike:var(--pencil);margin:3px 0 0;max-width:400px}
+#skiow-about #sk-cuts.lined{--strike:var(--sea)}
+#skiow-about .beat-work{display:grid;grid-template-columns:30% 1fr;gap:3.5%;align-items:center}
+#skiow-about .monitor{aspect-ratio:1.82;background-image:var(--paint);background-size:870% auto;background-position:61.8% 6.4%;box-shadow:inset 0 0 0 1px #c9e8ff24}
+#skiow-about .monitor.boat-shot{background-position:52.9% 27.6%;background-size:660% auto}
+#skiow-about .soundtrack{position:relative;isolation:isolate;height:100%;min-height:48px}
+#skiow-about .rhythm{position:absolute;inset:2px 0 0}
+#skiow-about .rhythm svg{width:100%;height:100%;display:block;opacity:.78}
+#skiow-about .rhythm g{color:var(--secondary)}
+#skiow-about .rhythm .pulse{position:absolute;top:46%;height:4px;width:4px;transform:translateX(-50%);border-radius:50%;background:var(--sea);box-shadow:0 0 0 1px var(--back)}
+#skiow-about .rhythm .p1{left:16.667%}
+#skiow-about .rhythm .p2{left:50%}
+#skiow-about .rhythm .p3{left:83.333%}
+#skiow-about .rhythm .hit{box-shadow:0 0 0 6px color-mix(in srgb,var(--sea) 22%,transparent),0 0 15px 5px color-mix(in srgb,var(--sea) 63%,transparent)}
+#skiow-about .rhythm .beat-needle,#skiow-about .rhythm .cut-pin{position:absolute;inset:4% auto 5% var(--head);width:1px;background:var(--fg);opacity:.78;transform:translateX(-50%)}
+#skiow-about .rhythm .cut-pin{left:var(--at);opacity:1;background:var(--strike);width:2px}
+#skiow-about .cut-pin:before,#skiow-about .cut-pin:after{content:"";position:absolute;top:-4px;left:-5px;width:12px;height:8px;background:inherit;clip-path:polygon(0 0,100% 0,100% 38%,50% 100%,0 38%)}
+#skiow-about .cut-pin:after{top:100%;margin-top:-4px;transform:rotate(180deg)}
+#skiow-about .trim{position:absolute;left:25%;top:0;margin:0;opacity:.001;display:block;width:50%;height:100%;min-height:44px;border:0;padding:0;appearance:none;cursor:ew-resize;touch-action:pan-y}
+#skiow-about .beat-work .soundtrack{cursor:ew-resize;touch-action:pan-y}
+#skiow-about .trim::-webkit-slider-thumb{width:1px;height:44px;appearance:none}
+#skiow-about .trim::-moz-range-thumb{width:1px;height:44px;border:none}
+#skiow-about .soundtrack:focus-within{outline:1px dashed var(--secondary);outline-offset:2px}
+#skiow-about .mixline{font:400 13px/1.3 var(--sans);display:flex;gap:12px;align-items:center;color:var(--secondary)}
+#skiow-about .mixline .timing{color:var(--strike);font-variant-numeric:tabular-nums}
+#skiow-about .mixline .align-beat{font:500 13px/1.3 var(--sans);color:var(--sea);margin-left:auto;min-width:55px;text-align:right}
+#skiow-about .mixline .align-beat:hover{color:var(--fg)}
+#skiow-about .edit-tools .unmute:disabled{opacity:.64}
+/* Reserve the 1.82:1 preview and its controls, including before the edit is opened. */
+#skiow-about .editing .takes { display:grid; align-items:start; grid-template-columns:minmax(0,1fr) }
+#skiow-about .editing .takes::before { content:""; width:30%; max-width:120px; min-height:48px; aspect-ratio:1.82; margin-top:47px; justify-self:start; pointer-events:none }
+#skiow-about .editing .takes::before,#skiow-about .editing .takes > * { grid-area:1/1; min-width:0 }
+#skiow-about .soundtrack:has(.trim:focus-visible) { outline:1px solid var(--sea); outline-offset:2px }
+#skiow-about .margins .caption p{text-wrap:balance;max-width:20em}
+@keyframes sea-edit{from{opacity:.12}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+  #skiow-about .tool-note [aria-hidden=false] p{animation:sea-edit .24s ease-out both}
+}
+#skiow-about .cove{position:relative;isolation:isolate;pointer-events:none;width:100%;height:17cqw;margin:-9cqw 0 -4.2cqw}
+#skiow-about .drift{position:absolute;inset:0;display:block;width:100%;height:100%;mask-image:linear-gradient(transparent,black 15%,black 77%,transparent)}
+#skiow-about .flightpath{position:absolute;inset:0;overflow:visible;width:100%;height:100%;color:var(--sea);opacity:0}
+#skiow-about .glider{position:absolute;width:6.4cqw;visibility:hidden;transform-origin:50% 50%}
+#skiow-about .logbook{position:relative;display:grid;grid-template-columns:1.52fr 1fr;gap:8cqw;padding:2.6cqw 0 7.6cqw}
+#skiow-about .logbook section{min-width:0}
+#skiow-about .logbook h2{color:var(--fg);font-weight:650;font-size:clamp(22px,2.63cqw,34px);letter-spacing:-.025em;line-height:1.4}
+#skiow-about .journal ol{list-style:none;padding:0;margin:2.9cqw 0 0;display:grid;gap:2.85cqw}
+#skiow-about .journal li{display:grid;grid-template-columns:7cqw 1fr;gap:1.8cqw;align-items:baseline}
+#skiow-about .journal li h3{font-weight:550;letter-spacing:0;font-size:clamp(16px,1.88cqw,23px);line-height:1.55}
+#skiow-about .journal time,#skiow-about .journal .today{font:400 clamp(12px,1.34cqw,17px)/1.6 var(--mono);letter-spacing:-.025em;color:var(--journal)}
+#skiow-about .journal .today{font-family:var(--sans);letter-spacing:.08em;color:var(--sea)}
+#skiow-about .journal li p,#skiow-about .tool-note p{line-height:1.83;margin:.42em 0 0;color:var(--secondary);text-wrap:pretty}
+#skiow-about .toolbox{padding-top:1.3cqw;align-self:start}
+#skiow-about .inkTitle{position:relative;display:flex;align-items:baseline;padding-top:.3em}
+#skiow-about .mug{position:absolute;right:1.4%;width:36%;max-width:135px;top:50%;transform:translateY(-61%) rotate(-4deg);color:var(--secondary);overflow:visible}
+#skiow-about .steam{transform-origin:82px 18px}
+@keyframes tiltSteam{from{opacity:.45;transform:translateY(1px) rotate(4deg)}to{opacity:1;transform:translateY(-3px) rotate(-9deg)}}
+@media (prefers-reduced-motion:no-preference){
+  #skiow-about .steam{animation:tiltSteam 3.1s ease-in-out alternate infinite}
+  #skiow-about .tool-note [aria-hidden=false] code{animation:sea-edit .23s ease-out both}
+}
+#skiow-about .tool-choices{display:grid;grid-template-columns:auto auto auto;align-items:baseline;justify-content:start;gap:.36cqw 3.05cqw;margin:1.85cqw 0 1.68cqw}
+#skiow-about .tool-choices button{justify-self:start;white-space:nowrap}
+#skiow-about .tool-choices button{position:relative;display:flex;align-items:center;gap:.48em;color:var(--body);font:400 clamp(15px,1.83cqw,23px)/1.5 "Segoe UI",var(--sans);letter-spacing:-.013em}
+#skiow-about .tool-choices button[aria-pressed=true],#skiow-about .tool-choices button:hover{color:var(--sea)}
+#skiow-about .tool-choices button[aria-pressed=true]{text-shadow:.5px 0 currentColor}
+#skiow-about .tool-choices button[aria-pressed=true]:after{content:"";position:absolute;left:50%;bottom:0;width:4px;height:4px;border-radius:50%;background:currentColor}
+#skiow-about .tool-note p{color:var(--body);margin-top:.7em;max-width:21em}
+#skiow-about .tool-note code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.57;font-size:clamp(13px,1.56cqw,18px);letter-spacing:-.016em;color:var(--fg);text-wrap:wrap;min-height:3.14em}
+#skiow-about .tool-note code i{font-style:normal;color:#a8ccff}
+#skiow-about .tool-note code em{font-style:normal;color:var(--pencil)}
+#skiow-about .tool-note code b{font-weight:500;color:var(--sea)}
+[data-tide=day] #skiow-about .tool-note code i{color:#174c99}
+#skiow-about .tool-note [data-use=mybatis] code,#skiow-about .tool-note [data-use=mock] code{font-size:clamp(12px,1.44cqw,17px)}
+#skiow-about .tool-choices{margin-top:1.65cqw;margin-bottom:1.15cqw}
+@container(max-width:830px){
+ #skiow-about .logbook{grid-template-columns:1.44fr 1fr;gap:5.5cqw}
+ #skiow-about .journal li{grid-template-columns:8.2cqw 1fr}
+ #skiow-about .tool-choices{column-gap:1.85cqw}
+}
+@container(max-width:685px){
+ #skiow-about .bio{background:transparent}
+
+ #skiow-about .bio-intro .sign:before{width:24px}
+ #skiow-about .cove{height:clamp(85px,18cqw,120px);margin:0 0 -8px}
+ #skiow-about .glider{width:11cqw}
+ #skiow-about .logbook{display:block;padding:0 0 55px}
+ #skiow-about .journal ol{gap:23px;margin:22px 0 0}
+ #skiow-about .journal li{grid-template-columns:61px 1fr;gap:10px}
+ #skiow-about .journal time,#skiow-about .journal .today{font-size:13px}
+ #skiow-about .journal li p{margin-top:.3em}
+ #skiow-about .toolbox{padding-top:45px}
+ #skiow-about .toolbox .tool-note code{font-size:clamp(13px,4.2cqw,16px)}
+ #skiow-about .toolbox .tool-note [data-use="mybatis"] code,#skiow-about .toolbox .tool-note [data-use="mock"] code{font-size:clamp(12px,4cqw,16px)}
+ #skiow-about .mug{max-width:116px;right:6%}
+ #skiow-about .mixline{gap:9px}
+ #skiow-about .tool-choices{gap:2px 21px;margin:10px 0 16px;max-width:425px}
+ #skiow-about .tool-choices button{font-size:17px}
+ #skiow-about .tool-note p,#skiow-about .margins .caption p{max-width:none}
+}
+@container(max-width:410px){
+ #skiow-about .journal li{display:block}
+ #skiow-about .journal li>div{margin-top:3px}
+ #skiow-about .tool-choices{column-gap:6.2cqw}
+ #skiow-about .tool-choices button{font-size:clamp(15px,5.1cqw,17px)}
+}
+#skiow-about .coast { mask-image:linear-gradient(transparent 4%,black 11%,black) }
+@container(min-width:686px) and (max-width:790px){
+  #skiow-about .mesh { mask-image:linear-gradient(90deg,transparent 30%,black 56%,transparent) }
+  #skiow-about .contact a { min-height:40px }
+  #skiow-about .contacts { margin-top:3px }
+}
+#skiow-about .bio-intro .sign { font-weight:590 }
+#skiow-about .bio-intro p { color:var(--body) }
+#skiow-about .tool-choices button { min-width:44px }
+#skiow-about .glider { position:absolute; left:0; top:0 }
+#skiow-about .terminal[aria-pressed=true] .javaLine { display:block }
+#skiow-about .terminal[aria-pressed=true] .greeting { display:none }
+#skiow-about .tool-note { display:grid }
+#skiow-about .tool-note > div { grid-area:1/1; min-width:0 }
+#skiow-about .tool-note > div[aria-hidden=true] { visibility:hidden }
+#skiow-about .caption .edit-tools button { cursor:pointer }
+#skiow-about .sceneCue[data-moving] svg { opacity:.3 }
+
+#skiow-about .coast .terminal { touch-action:manipulation }
+#skiow-about .coast .terminal .greeting { font-style:italic }
+#skiow-about .coast .terminal .javaLine { text-align:left }
+#skiow-about .caption .sceneCue { font-family:var(--sans) }
+@container(max-width:685px) {
+#skiow-about .bio-intro{padding:22px 0 0;margin-inline:5.5%;width:auto}
+#skiow-about .bio-intro .sign{font-size:13px}
+#skiow-about .bio-intro h1{font-size:8.3cqw;margin:.24em 0 .32em}
+#skiow-about .bio-intro p{font-size:clamp(15px,4cqw,17px);line-height:1.7;text-wrap:balance}
+#skiow-about .bio-intro p+p{margin-top:.3em}
+#skiow-about .bio-intro p span{white-space:nowrap}
+#skiow-about .coast{height:148cqw;margin-top:-1.6cqw;aspect-ratio:auto;mask-image:none}
+#skiow-about .by-the-window{position:absolute;right:-1cqw;top:0;width:144cqw;height:144cqw;isolation:isolate}
+#skiow-about .coast:before{display:block;inset:8cqw auto auto -8cqw;width:144cqw;height:144cqw;z-index:1;pointer-events:none;mask-image:linear-gradient(transparent 37%,black 42%,black 87%,transparent 97%),linear-gradient(90deg,black 36%,transparent 43%);mask-composite:intersect}
+#skiow-about .coast .glints{mask-image:linear-gradient(black 42%,transparent 56%)}
+#skiow-about .coast .mesh{top:38%;left:26%;height:10%;width:52%;opacity:.76}
+#skiow-about .desk-boat::before { content:""; position:absolute; inset:-5px 0; min-height:44px }
+#skiow-about .painting { mask-image:linear-gradient(transparent 2%,black 10%,black 21.6%,transparent 27.7%),linear-gradient(90deg,transparent 28%,black 46%,black 66%,transparent 70.6%) }
+#skiow-about button.terminal{font:500 3.42cqw/1.34 Consolas,monospace}
+#skiow-about .terminal[aria-pressed=true] .greeting i{animation:none;height:2px;width:.64em}
+#skiow-about .terminal[aria-pressed=true]{color:#80ffdc}
+@media(prefers-reduced-motion:no-preference){
+ #skiow-about .terminal[aria-pressed=true]+.margin-note{animation:sk-source .22s ease-out}
+}
+@keyframes sk-source{from{opacity:0;transform:translateX(7px)}to{opacity:1;transform:none}}
+#skiow-about .coast:has(.terminal[aria-pressed=true]) .wash{background:radial-gradient(ellipse 25% 14% at 43% 18%,var(--stock) 41%,var(--felt) 61%,transparent 96%)}
+#skiow-about .terminal[aria-pressed=true]+.margin-note{top:11.4%;left:33.8%;font:500 clamp(12px,3.65cqw,16px)/1.45 Consolas,monospace}
+#skiow-about button.knot{left:20.75cqw;top:87.69cqw;width:54px;min-height:54px;z-index:2}
+#skiow-about .knot svg{width:9.8cqw}
+#skiow-about .offhours{margin:-68cqw 5.5% 0;pointer-events:none}
+#skiow-about .offhours .caption{pointer-events:auto}
+#skiow-about .offhours h2.sign{position:static;display:block;margin-left:46.3cqw;font-size:clamp(18px,5.2cqw,23px)}
+#skiow-about .offhours .margins{margin-top:1.2cqw;gap:18px}
+#skiow-about .margins .caption:first-child{margin-left:46.3cqw;min-height:55cqw}
+#skiow-about .margins .caption p{font-size:clamp(15px,4cqw,17px);line-height:1.77;text-wrap:balance}
+#skiow-about .margins .caption:first-child h3 button{font-size:.95em}
+#skiow-about .margins .caption:not(:first-child) h3{font-size:19px}
+#skiow-about .journal li p,#skiow-about .tool-note p{font-size:clamp(15px,4cqw,17px);text-wrap:balance}
+#skiow-about .logbook{padding-bottom:45px}
+#skiow-about .offhours .margins .editing{padding-top:5px}
+#skiow-about #skiow-portrait-story{font-size:clamp(14px,3.84cqw,16px);line-height:1.7;overflow-wrap:break-word}
+#skiow-about .tool-choices button{min-height:44px;min-width:44px}
+#skiow-about .tool-choices{gap:4px 6cqw}
+#skiow-about .journal li{gap:5px}
+#skiow-about .journal ol{margin-top:20px;gap:26px}
+#skiow-about .journal time,#skiow-about .today{font-size:13px}
+  #skiow-about .contacts { margin-top:6px }
+  #skiow-about .contact { font-size:14px }
+  #skiow-about .coast .terminal[aria-pressed=true] .javaLine { display:none }
+  #skiow-about .coast .terminal[aria-pressed=true] .greeting { display:block; opacity:.65 }
+  #skiow-about .terminal[aria-pressed=true]+.margin-note { z-index:2 }
+  #skiow-about .toolbox { padding-top:34px }
+}
+@media(prefers-reduced-motion:reduce) {
+  #skiow-about *, #skiow-about *::before, #skiow-about *::after { animation:none !important; transition:none !important }
+}

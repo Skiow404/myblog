@@ -1,0 +1,32 @@
+# Skiow 博客维护
+
+项目保留 Hexo 和 Butterfly。当前主题是 themes/tide-signal。仓库只存源码，public 是可重新生成的产物。请在新副本中验证大改动，保留已经通过验收的版本。
+
+## 本机开始
+
+使用支持递归 readdir 和 node:test 的现代 Node。RC1 实测 Node 26.13.1、npm 11.20.0。先确认 package-lock.json 来自可信版本。
+
+```sh
+npm ci
+npm run build
+npm test
+npm run server -- -s -i 127.0.0.1 -p 4180
+```
+
+先生成再测试。最后一条只提供本机静态预览，改稿后重新生成并刷新。测试包含 16 项主题检查和 3 项发布检查。浏览器脚本独立使用 Playwright，详见主题内说明。其他端口请设置 TIDE_URL。
+
+## 内容
+
+- 新稿放 source/_posts/ 下的独立 Markdown。草稿放 source/_drafts/ 或站外。不要把未来日期当作保密措施，构建配置允许未来文章。仅构建自己审核过的内容。
+- 新文章头部填写 use_abbrlink: true、title、date、description、categories 和 tags。分类采用项目实战、后端筑基、算法或博客更新日志。使用二级标题分节，代码块标明语言。首次构建后核对生成并写回的 abbrlink 以及真实访问路径，把短码随原文一起保存。无短码、冲突或占位分类时暂停发布。
+- 修改旧稿时保留日期、短码和已有小节锚点。变更标题后复核首页精选、项目引用、历史链接和搜索定位。插图放 source/img/，只保留可公开的展示副本。
+- themes/tide-signal/_config.yml 管理精选 featured、导语 introductions、阅读提示 readers、标签顺序 promote_tags 和项目 projects。新项目沿用已有字段，项目和小节 id 使用稳定的小写字母、数字、连字符，以字母开头。普通条目可省略 demo。文章引用用 post 短码，anchor 填生成后的实际标题 id。加完直接访问 /projects/ 和详情短链。
+- 更改独立项目或作者信息时同时检查 tools/fallback.cjs 的简版内容和分享摘要。勿把密钥、临时日志、个人目录、真实测试数据、备份放进源码或 public。
+
+## 发布和回退
+
+此仓库没有 Git 发布器，不恢复旧部署脚本、.deploy_git、旧指令文件或任何推送静态产物的任务。不要在原仓库运行 npm run deploy、hexo deploy 或 hexo d。Git 推送也可能触发云端构建，须得到单独授权。
+
+发布前核对实际托管项目、域名、生产分支、根目录、Node 版本、锁文件安装、构建命令 npm run build 和产物 public。确认备份及可用回退版本，再整合经过验收的源码。只做快进或审核后的正常合并，禁止强推。发布后复测根路径、历史短链、搜索、分页、项目和关于页。
+
+需要保留后续文章时，在最新源码的全新副本运行 npm ci 和 npm run build:butterfly。不要复用旧 public 或 db.json。兼容页保留项目内容和文章入口，全文搜索、分节和演示会降级。仅当没有后续内容时才可直接选用事先核对过的旧站快照。在新的干净副本用同一份最新内容执行默认构建和测试，即可恢复潮汐信号。切勿覆盖工作树或对共享历史执行回退重写。

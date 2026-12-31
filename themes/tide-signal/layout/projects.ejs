@@ -1,0 +1,74 @@
+<% if (!page.batch.length) { %>
+  <section class="wrap shelf"><h1>项目<i>.</i></h1><a href="<%= url_for('archives/') %>">浏览文章 →</a></section>
+<% } else { %>
+<div class="portfolio">
+  <div class="docks wrap">
+    <div class="project-hero">
+      <% for (const work of page.batch) { %>
+      <section class="project-intro" data-overview="<%= work.id %>"<%- work.id === page.chosen ? '' : ' hidden' %>>
+        <p class="eyebrow"><%= work.kind || work.type %></p>
+        <h1><%= work.name %><i>.</i></h1>
+        <ul class="stack" aria-label="技术栈">
+          <% for (const tool of work.stack) { %><li><%= tool %></li><% } %>
+        </ul>
+        <p class="contribution"><%= work.contribution %></p>
+        <% if (work.links.length) { %><%- partial('_partial/work-links', {links:work.links}) %><% } %>
+      </section>
+      <% } %>
+      <%- partial('_partial/blueprint') %>
+    </div>
+    <div class="workshop">
+      <nav class="register" aria-label="项目目录">
+        <h2>项目目录</h2>
+        <div class="manifest">
+          <% for (const work of page.batch) { %>
+          <a href="<%= work.url %>" data-pick="<%= work.id %>" data-title="<%= work.name %>"<%- work.id === page.chosen ? ' aria-current="page"' : '' %>><%= work.name %><small><%= work.type %></small></a>
+          <% } %>
+        </div>
+        <% if (page.pageCount > 1) { %>
+        <div class="project-pages">
+          <% if (page.newer) { %><a href="<%= page.newer %>" aria-label="上一页">←</a><% } %>
+          <span><%= page.pageNumber %> / <%= page.pageCount %></span>
+          <% if (page.older) { %><a href="<%= page.older %>" aria-label="下一页">→</a><% } %>
+        </div>
+        <% } %>
+      </nav>
+      <div class="study">
+        <% for (const work of page.batch) {
+          const shop = work.demo === 'shop';
+          const beacon = work.demo === 'lighthouse';
+          const selectable = work.topics.length > 1; %>
+        <section class="implementation" data-work="<%= work.id %>" aria-label="<%= work.name %>的实现"<%- work.id === page.chosen ? '' : ' hidden' %>>
+          <% if (selectable) { %>
+          <div class="subtopics" role="group" aria-label="选择实现细节" hidden>
+            <% for (const topic of work.topics) { %>
+            <a href="<%= work.url %>#<%= topic.id %>" data-topic="<%= topic.id %>"><%= topic.label %></a>
+            <% } %>
+          </div>
+          <% } %>
+          <% work.topics.forEach((topic,i) => { %>
+          <section class="explanation" data-detail="<%= topic.id %>"<% if (work.id === page.chosen) { %> id="<%= topic.id %>"<% } %>>
+            <h3<%- selectable ? ' class="fallback-title"' : '' %>><%= topic.label %></h3>
+            <% if (i === 0 && shop) { %><%- partial('_partial/shop-switch') %><% } %>
+            <% if (topic.text) { %><p class="detail-copy"><%= topic.text %></p><% } %>
+            <% if (topic.note) { %><p class="scope-note"><%= topic.note %></p><% } %>
+            <div class="project-actions">
+              <% if (i === 0 && (shop || beacon)) { %>
+              <a class="enter-scene" href="<%= work.url %>#demo" hidden><%= shop ? '去店里试试' : '去灯塔看看' %><span aria-hidden="true"> →</span></a>
+              <% } %>
+              <%- partial('_partial/work-links', {links:topic.links}) %>
+            </div>
+          </section>
+          <% }) %>
+        </section>
+        <% } %>
+      </div>
+    </div>
+  </div>
+  <% for (const work of page.batch) {
+    if (!['shop','lighthouse'].includes(work.demo)) continue; %>
+    <%- partial('_partial/project-scene',{work}) %>
+  <% } %>
+</div>
+<script defer src="<%= url_for('tide/projects.js') %>"></script>
+<% } %>

@@ -1,6 +1,6 @@
 ---
 use_abbrlink: true
-title: 微信小程序登录流程与JWT鉴权实现
+title: 微信小程序登录流程与 JWT 鉴权实现
 categories:
   - 项目实战
   - 外卖管理系统
@@ -10,8 +10,7 @@ tags:
   - JWT
   - Spring Boot
 keywords: '外卖管理, 微信小程序登录, HttpClient, 微信服务器, openid, JWT令牌, yml配置'
-description: >-
-  记录外卖管理项目中用户端微信登录功能的开发历程。涵盖微信登录业务闭环、HttpClient发送HTTP请求、小程序端代码入门以及JWT令牌的集成与yml配置。
+description: 小程序传来的是 code，微信返回的是 openid，后端查订单用的却是用户表里的 ID。顺着 wxLogin 和 Controller 看这几个值怎么接起来。
 toc: true
 abbrlink: 9b61c233
 date: 2026-11-27 23:29:05
@@ -19,112 +18,86 @@ date: 2026-11-27 23:29:05
 
 ## 一、 业务背景：微信登录的基本闭环
 
-在开发用户端（微信小程序）时，登录是获取用户身份的第一步。由于没有传统的账号密码体系，我们需要依赖微信的授权机制来完成登录。
+写用户端时，有三个值很容易混在一起。小程序给后端的是 `code`，微信返回的是 `openid`，可到了查历史订单的时候，用的却是用户表里的 `id`。
 
-整个微信登录的核心流程如下：
+中间是怎么换过来的？我把跟着课程做的登录流程，按现在项目里的代码重新顺了一遍。
 
-1. **前端获取 Code**：用户在小程序点击登录，前端调用微信官方接口，获取一个临时的登录凭证 `code`。
-2. **后端请求微信服务器**：我们的 Java 后端（服务端）接收到这个 `code` 后，需要结合小程序提供的 `AppID` 和 `AppSecret`，向微信服务器发送一个 HTTP 请求。
-3. **获取 OpenID**：微信服务器校验通过后，返回该用户的唯一标识 `openid`（以及 `session_key`）。
-4. **业务逻辑处理**：后端拿到 `openid` 后，进行核心业务判断：
-   - 判断 `openid` 是否为空，为空则抛出异常（登录失败）。
-   - 拿着 `openid` 去数据库查询是否已有该用户。
-   - 如果是新用户，则自动完成**注册**（将信息插入数据库）。
-5. **签发 JWT 令牌**：登录成功后，后端生成 JWT（JSON Web Token）并返回给前端。后续用户的所有请求都会携带这个 Token，用于身份校验。
+| 拿到的值 | 从哪儿来 | 在这个项目里怎么用 |
+| --- | --- | --- |
+| `code` | 小程序调用 `wx.login` | 交给后端，向微信换取登录信息 |
+| `openid` | 微信返回 | 用它在本地用户表里找人 |
+| `user.getId()` | 本地用户表 | Controller 把它写进 JWT，后续请求用它识别当前用户 |
 
 ## 二、 服务端通信利器：HttpClient
 
-在步骤 2 中，我们的 Java 程序需要向微信服务器发起网络请求。在 Java 后端开发中，除了我们熟知的 `RestTemplate` 或 `OkHttp`，**HttpClient** 也是一个非常经典的发送 HTTP 请求的工具。
+以前写接口，常见的是前端发请求，Controller 来接。到这里换成我的 Java 程序发请求了，接请求的是微信。
 
-- **它是什么**：HttpClient 是 Apache 提供的一个强大的 HTTP 客户端编程工具包。
-- **它的作用**：它可以实现服务端与服务器之间的通信。比如本次项目中，就是让我们的 Java 代码"伪装"成一个客户端，去向微信服务器要数据。
+`UserServiceImpl.getOpenid` 把小程序的配置和临时凭证放进参数表，再用项目封装的 `HttpClientUtil` 发出请求。这里摘出传递 `code` 和读取结果的几行，省去了其他参数。
 
-在 HttpClient 的代码编写中，最基础的操作就是掌握 **GET** 和 **POST** 请求的写法。对于微信的登录接口，我们通常需要构建一个包含 `code`、`AppID` 等参数请求，发送过去并解析返回的 JSON 结果。
+```java
+map.put("js_code", code);
+String json = HttpClientUtil.doGet(WX_LOGIN, map);
+JSONObject jsonObject = JSONObject.parseObject(json);
+String openid = jsonObject.getString("openid");
+```
+
+小程序交给我的是 `code`，往微信那边传的时候，参数名叫 `js_code`。
 
 ## 三、 微信小程序开发入门
 
-项目前端使用的是微信小程序。作为一个之前接触过前端（如 Vue）的开发者，学习小程序的上手成本并不高。它的代码结构和前端框架非常像：
+小程序这一端，我先记住了两个调用。`wx.login` 拿临时凭证，`wx.request` 再把凭证发给自己的后端。对应到这个项目，接收请求的是 `POST /user/user/login`，请求体里的 `code` 会被装进 `UserLoginDTO`。
 
-- **数据绑定**：通过 `{{ }}` 进行双向或单向绑定。
-- **生命周期**：拥有 `onLoad`、`onShow` 等页面生命周期钩子。
-- **事件绑定**：通过 `bindtap` 等属性绑定点击事件。
-
-在用户点击登录按钮后，小程序会通过 `wx.login` 获取到 `code`，然后利用 `wx.request` 发起一个网络请求，将 `code` 传递给我们的后端接口。
+这时候还没拿到我们自己发的 JWT。翻到 `WebMvcConfiguration` 就能看到，用户端拦截器排除了登录接口，查询店铺营业状态的接口也排除在外。
 
 ## 四、 核心业务实现与 JWT 配置
 
-在完成了接口定义后，我们在后端编写了具体的 Controller 和 Service 层逻辑。
-
 ### 登录核心业务逻辑
 
-业务层（Service）的核心代码如下，包含了与微信服务器的通信以及自动注册的逻辑：
+旧笔记把生成 token 的代码也写进了 Service。我现在这份工程里，`wxLogin` 做到返回 `User` 就结束了。下面是 `UserServiceImpl` 里的主要逻辑，省略了日志。
 
 ```java
-/**
- * 微信登录核心逻辑
- * @param userLoginDTO 包含前端传来的 code
- * @return 登录成功返回用户信息和 Token
- */
-public User login(UserLoginDTO userLoginDTO) {
-    // 1. 获取前端传来的临时凭证 code
-    String code = userLoginDTO.getCode();
-
-    // 2. 通过 HttpClient 向微信服务器发送请求，获取 openid
-    // 这里的 URL 拼接了 appid, secret 和 code
-    String url = "https://api.weixin.qq.com/sns/jscode2session?appid=" + weChatProperties.getAppid() +
-                 "&secret=" + weChatProperties.getSecret() +
-                 "&js_code=" + code + "&grant_type=authorization_code";
-
-    // 发送 GET 请求并解析返回的 JSON
-    String jsonResult = HttpClientUtil.doGet(url);
-    JSONObject jsonObject = JSON.parseObject(jsonResult);
-
-    // 3. 获取 openid 并进行判空校验
-    String openid = jsonObject.getString("openid");
-    if (openid == null) {
-        // 获取不到 openid，抛出业务异常
-        throw new LoginFailedException("登录失败，获取微信 openid 异常");
-    }
-
-    // 4. 判断是否为新用户
-    User user = userMapper.getByOpenid(openid);
-    if (user == null) {
-        // 5. 新用户，自动完成注册（执行插入库操作）
-        user = User.builder()
-                .openid(openid)
-                .createTime(LocalDateTime.now())
-                .build();
-        userMapper.insert(user);
-    }
-
-    // 6. 生成 JWT 令牌并返回
-    // 这里的 jwtProperties 也是从 yml 读取的配置
-    Map<String, Object> claims = new HashMap<>();
-    claims.put("userId", user.getId());
-    String token = JwtUtil.createJWT(jwtProperties.getUserSecretKey(), jwtProperties.getUserTtl(), claims);
-
-    user.setToken(token);
-    return user;
+String openid = getOpenid(userLoginDTO.getCode());
+if (openid == null) {
+    throw new LoginFailedException(MessageConstant.LOGIN_FAILED);
 }
+User user = userMapper.getByOpenid(openid);
+if (user == null) {
+    user = User.builder()
+            .openid(openid)
+            .createTime(LocalDateTime.now())
+            .build();
+    userMapper.insert(user);
+}
+return user;
 ```
+
+以前登录过的用户，从表里一查就有 ID。第一次来的呢？`UserMapper.xml` 的 `insert` 配了 `useGeneratedKeys="true" keyProperty="id"`，插入后生成的 ID 会写回这个 `user` 对象。两条路径走到 Controller，都可以取 `user.getId()`。
+
+接下来这段才是用户端 `UserController.login` 里签发 JWT 的地方。
+
+```java
+User user = userService.wxLogin(userLoginDTO);
+Map<String, Object> claims = new HashMap<>();
+claims.put(JwtClaimsConstant.USER_ID, user.getId());
+String token = JwtUtil.createJWT(
+        jwtProperties.getUserSecretKey(), jwtProperties.getUserTtl(), claims);
+
+UserLoginVO userLoginVO = UserLoginVO.builder()
+        .id(user.getId())
+        .openid(user.getOpenid())
+        .token(token)
+        .build();
+return Result.success(userLoginVO);
+```
+
+返回给小程序的 `UserLoginVO` 里同时有 `id`、`openid` 和 `token`。要看写进 JWT 的用户标识是哪一个，直接看 `claims.put` 那一行。
 
 ### 配置管理（yml）
 
-为了方便管理，我们将微信的 `appid`、`secret` 以及 JWT 的签名密钥、过期时间等敏感信息，都统一配置在了 `application.yml` 中，并通过 `@ConfigurationProperties` 注解映射到对应的配置类中，体现了良好的工程规范。
-
-```yaml
-# 微信小程序配置
-wechat:
-  appid: your_appid_here
-  secret: your_secret_here
-
-# JWT 用户端配置
-jwt:
-  user-secret-key: your_secret_key_here
-  user-ttl: 7200000 # 令牌有效期，单位毫秒
-  user-token-name: authentication
-```
+微信相关配置在 `sky.wechat` 下，用户端 JWT 的签名密钥、有效期和请求头名称从 `sky.jwt` 下读取。这里记住配置入口就够了，实际密钥不贴进来。
 
 ## 五、 总结
 
-今天通过完整实现微信登录功能，不仅跑通了"小程序获取 Code -> 后端 HttpClient 请求微信 -> 获取 OpenID -> 自动注册/查询 -> 签发 JWT"的全链路，还对服务端网络请求、JWT 鉴权机制以及小程序的开发模式有了初步的认识。
+再往后看一步。用户请求历史订单时，`JwtTokenUserInterceptor` 从请求头取出 token，解析出 `USER_ID`，再调 `BaseContext.setCurrentId(userId)`。业务代码这时拿到的就是本地用户 ID。
+
+到了[模拟支付](/2026/12/25/e4cccf4f/)，光知道当前用户是谁还不够。前端传来的那个订单号，真的是他的吗？
