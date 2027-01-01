@@ -17,7 +17,6 @@
     plain: {section:'notes', scripts:[]}
   };
   const cache = new Map(), assets = new Map(), images = new Map();
-  const seen = new Set([root.dataset.vista]);
   let path = location.pathname, ticket = 0, marked, outgoing;
   history.scrollRestoration = 'manual';
 
@@ -99,7 +98,7 @@
     const y = restore && Number.isFinite(history.state?.y) ? history.state.y : 0;
     const animate = !motion.matches && !document.hidden && scrollY<12 && !url.hash && y<12 && before!==view;
     const voyage = window.tideVoyage;
-    const pose = animate ? voyage?.take() : null;
+    const pose = animate ? voyage?.take(view) : null;
     if (!pose) voyage?.finish();
 
     if (!restore) {
@@ -129,6 +128,9 @@
       // surface. Do not animate new content from full brightness back to dark.
       old.removeAttribute('id');
       old.className='previous-view';
+      // Bound the fading surface, especially the long illustrated About page.
+      old.style.maxHeight='calc(100vh - var(--bar))';
+      old.style.overflow='clip';
       old.setAttribute('aria-hidden','true');
       old.inert=true;
       outgoing=old;
@@ -137,9 +139,8 @@
         duration:pose?.interrupted?95:155, easing:'cubic-bezier(.36,0,.34,1)', fill:'both'
       });
       cover.onfinish=()=>{ if (outgoing===old) dropOld(); };
-      voyage?.show(pose,seen.has(view));
+      voyage?.show(pose);
     }
-    seen.add(view);
     clearMark();
     document.dispatchEvent(new CustomEvent('tide:ready',{detail:{view}}));
   }
@@ -235,11 +236,33 @@
     document.addEventListener('focusin',hint);
     mast.addEventListener('pointerover',e=>warm(e.target.closest('a[href]')));
     mast.addEventListener('focusin',e=>warm(e.target.closest('a[href]')));
+    // Fetch and decode early, but never rasterise all three hidden scenes in
+    // the same frame. Leave the first tap and any in-progress flight alone.
+    const queue=[];
+    let warming=false, lastVisit=performance.now();
+    document.addEventListener('tide:ready',()=>{lastVisit=performance.now();});
+    function paintNext() {
+      if (!queue.length) { warming=false; return; }
+      if (document.hidden) { warming=false; return; }
+      if (marked || outgoing || root.dataset.sailing || performance.now()-lastVisit<1150) {
+        setTimeout(()=>idle(paintNext),280);
+        return;
+      }
+      warmArt(queue.shift());
+      setTimeout(()=>idle(paintNext),360);
+    }
+    function scheduleArt(page) {
+      if (motion.matches || !['work','me','notes'].includes(page.view)) return;
+      // The study has the most expensive first paint.
+      if (page.view==='me') queue.unshift(page);
+      else queue.push(page);
+      if (!warming) { warming=true; idle(paintNext); }
+    }
     const prime=()=>{
       if (document.hidden) return;
       for(const link of nav) {
         if(link.pathname===location.pathname) continue;
-        getPage(link).then(warmArt).catch(()=>{});
+        getPage(link).then(scheduleArt).catch(()=>{});
       }
       art('home'); art('me');
     };

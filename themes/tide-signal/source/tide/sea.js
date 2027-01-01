@@ -545,10 +545,18 @@
     link.addEventListener('blur', () => { point = 0; });
   });
   sea.parentElement.addEventListener('click', () => { if (!reduce.matches) surge = 1; });
-  // Start the surface after the first text paint. The matching still is already in CSS.
-  requestAnimationFrame(() => requestAnimationFrame(() => {
+  // Keep the matching still while the foreground paper is airborne. Building
+  // two wave fields on the same frames as the fold starves mobile devices.
+  function begin() {
     if (signal.aborted) return;
+    if (root.dataset.sailing==='home') {
+      frame = requestAnimationFrame(begin);
+      return;
+    }
     ready = true;
     resize();
-  }));
+  }
+  frame = requestAnimationFrame(() => {
+    if (!signal.aborted) frame = requestAnimationFrame(begin);
+  });
 });

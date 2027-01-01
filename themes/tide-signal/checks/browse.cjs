@@ -74,17 +74,27 @@ async function trace(t) {
 }
 async function flow(browser) {
   const rows=[];
-  for(const width of [360,390,430,768,1440]){
+  // Euler tour of all twelve directed routes. End via About for the back check.
+  const tour=['home','projects','home','notes','projects','about','notes',
+    'home','about','projects','notes','about','home'];
+  assert.equal(new Set(tour.slice(1).map((to,i)=>tour[i]+'-'+to)).size,12);
+  for(const width of [320,360,390,430,768,1440]){
     const touch=width<900;
     const t=await open(browser,width,touch?844:940,{hasTouch:touch,isMobile:touch&&engine!=='firefox'});
     await t.goto(url);
     await done(t);
     const frames=[];
-    for (const id of ['notes','projects','about','projects','notes','home','about','home']) {
+    const epoch=await t.evaluate(()=>performance.timeOrigin);
+    for (const id of tour.slice(1)) {
       await select(t,id,touch);
       const r=await trace(t);
       frames.push([r.view,r.count]);
       await done(t);
+      assert.equal(await t.evaluate(()=>performance.timeOrigin),epoch,'navigation reloaded the page');
+      const goal={home:'.plane',notes:'.leaf-turn',projects:'.paper-skiff',about:'.paper-at-window'}[id];
+      for(const selector of id==='about'?[goal,'.desk-hull']:[goal]) {
+        assert.equal(await t.locator('#main '+selector).evaluate(el=>getComputedStyle(el).opacity),'1',selector);
+      }
     }
     await t.goBack();
     await done(t);

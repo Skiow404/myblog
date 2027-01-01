@@ -8,7 +8,13 @@
     work: '.blueprint .paper-skiff', me: '#skiow-about .paper-at-window', plain: '.shelf .index-ribbon'
   };
   const section = {home:'home', notes:'notes', read:'notes', plain:'notes', work:'projects', me:'about'};
-  const target = () => targets[view] && document.querySelector(targets[view]);
+  function target(peer) {
+    if (view === 'me' && peer === 'work') {
+      const hull = document.querySelector('#main .desk-hull');
+      if (hull && hull.getBoundingClientRect().bottom <= innerHeight) return hull;
+    }
+    return targets[view] && document.querySelector('#main ' + targets[view]);
+  }
   let active = null, raf = 0, layer, c, W, H, navH;
   let tint, foam, aqua, dusk, amber, skyInk, wind, crease, tip;
   const pointMix = (a,b,t) => [mix(a[0],b[0],t),mix(a[1],b[1],t)];
@@ -20,7 +26,18 @@
     const rect = (view === 'notes' ? node.closest('svg') : node).getBoundingClientRect();
     const {x,y,width:w,height:h} = rect;
     if (!w || !h || rect.bottom <= 0 || y > innerHeight) return null;
-    return makePose(node.classList.contains('desk-hull') ? 'work' : view,{x,y,w,h,cx:x+w/2,cy:y+h/2});
+    const pose=makePose(node.classList.contains('desk-hull') ? 'work' : view,{x,y,w,h,cx:x+w/2,cy:y+h/2});
+    if (view==='notes') {
+      // Account for the animated leaf, not only the surrounding book.
+      const matrix=node.getScreenCTM();
+      if (matrix) {
+        const sample=([u,v])=>[matrix.a*u+matrix.c*v+matrix.e-pose.x, matrix.b*u+matrix.d*v+matrix.f-pose.y];
+        const L=liftA.map(sample),R=pageLine(liftA).map(sample);
+        pose.pts=paper(L[3],R[3],R[0],L[0]);
+        pose.curve=[L,R];
+      }
+    }
+    return pose;
   }
   function prepare(a,b) {
     W = document.documentElement.clientWidth;
@@ -79,7 +96,7 @@
      if(name==='notes'){
        x=r.x+199*r.w/360;y=r.y+95*r.h/240;
        const point=([u,v])=>[r.x+r.w*u/360-x,r.y+r.h*v/240-y];
-       const a=liftA.map(point),b=pageLine(liftA,1).map(point);
+       const a=liftA.map(point),b=pageLine(liftA).map(point);
        pts=paper(a[3],b[3],b[0],a[0]);w=r.w*.24;leaf=1;
      }else if(name==='read'||name==='plain'){
        const a=r.w*.5,b=r.h*.5;
@@ -94,22 +111,66 @@
        const flat=cut[i];
        return [mix(mix(x,b.pts[i][0],t),flat[0]*spread,k),mix(mix(y,b.pts[i][1],t),flat[1]*spread,k)];
      });
-     return {pts,w:mix(a.w,b.w,t),leaf:mix(a.leaf,b.leaf,t)*(1-k),air:mix(a.air,b.air,t)*(1-k),boat:mix(a.boat,b.boat,t)*(1-k*.72),bookmark:mix(a.bookmark,b.bookmark,t)*(1-k)};
+     return {pts,w:mix(a.w,b.w,t),sheet:(a.sheet||0)*(1-t)*(1-k),curve:a.curve||b.curve,leaf:mix(a.leaf,b.leaf,t)*(1-k),air:mix(a.air,b.air,t)*(1-k),boat:mix(a.boat,b.boat,t)*(1-k*.72),bookmark:mix(a.bookmark,b.bookmark,t)*(1-k)};
+   }
+   // Unfold the wing into a loose sheet before changing direction. The same
+   // corners then become the page edge or the bow. No parked intermediate pose.
+   function turn(a,b,t,size,angle) {
+     const r=between(t,0,1), curl=Math.sin(Math.PI*r);
+     const l=[-.56,-.16], n=[.52,-.48], o=[.38,.23], h=[-.24,.47];
+     const loose=paper(l,n,o,h);
+     const cs=Math.cos(angle)*size, sn=Math.sin(angle)*size;
+     const pts=a.pts.map((v,i)=>{
+       const [x,y]=loose[i], corner=[x*cs-y*sn,x*sn+y*cs];
+       return pointMix(pointMix(v,b.pts[i],r),corner,curl*.94);
+     });
+     const start=1-between(t,.075,.49), end=between(t,.45,.97);
+     return {pts, w:mix(a.w,b.w,r), sheet:1-start-end,
+       air:a.air*start+b.air*end,boat:a.boat*start+b.boat*end,
+       leaf:a.leaf*start+b.leaf*end,bookmark:0,curve:a.curve||b.curve};
+   }
+   function loosePage(l,n,o,h,amount) {
+     const top=pointMix(l,n,.58),bottom=pointMix(h,o,.41);
+     const height=Math.hypot(l[0]-h[0],l[1]-h[1]);
+     const curled=(p,q,d)=>{const v=pointMix(p,q,.5); v[0]-=.14*height*amount; v[1]+=d*height*amount;return v;};
+     const left=curled(l,h,.09),right=curled(n,o,-.09);
+     c.beginPath();c.moveTo(...l);c.lineTo(...n);c.quadraticCurveTo(...right,...o);
+     c.lineTo(...h);c.quadraticCurveTo(...left,...l);
+     c.fillStyle=grad(l,o,foam,dusk);c.fill();c.strokeStyle=tint;c.lineWidth=.95;c.stroke();
+     c.beginPath();c.moveTo(...top);c.lineTo(...n);c.quadraticCurveTo(...right,...o);c.lineTo(...bottom);
+     c.fillStyle=grad(n,h,tint,aqua);c.fill();
+     const ridge=pointMix(top,bottom,.69);
+     path([h,ridge,n],grad(h,n,dusk,aqua),tint,.82);
+     path([l,ridge,top],grad(l,ridge,foam,aqua),tint,.64);
+     path([top,ridge,n],grad(top,ridge,foam,tint));
+     path([l,ridge,o],null,tint,.78);
+     c.globalAlpha*=.38;
+     c.beginPath();
+     for(let i=1;i<9;i++){
+       const r=i/9;
+       c.moveTo(...pointMix(l,n,r));c.quadraticCurveTo(...pointMix(left,right,r),...pointMix(h,o,r));
+     }
+     c.strokeStyle=foam;c.lineWidth=.7;c.stroke();
    }
    function paintPose(p,opacity){
      const [l,j,t,k,n,o,h,g,v,w]=p.pts;
      const leaf=p.leaf,air=p.air,boat=p.boat,book=p.bookmark;
-     const creaseWeight=clamp(1-leaf-air-boat-book);
+     const creaseWeight=clamp(1-leaf-air-boat-book-(p.sheet||0));
      c.save();c.translate(p.x,p.y);
      c.globalAlpha=opacity;
+     if(p.sheet>.001){
+       c.globalAlpha=opacity*p.sheet;
+       loosePage(l,n,o,h,p.sheet);
+     }
      if(leaf>.005){
        const d=leaf*leaf*p.w;
        const curve=(a,b)=>[[a[0],a[1]],[mix(a[0],b[0],.333)-.066*d,mix(a[1],b[1],.333)-.1*d],[mix(a[0],b[0],.667)-.215*d,mix(a[1],b[1],.667)-.018*d],[b[0],b[1]]];
-       const L=curve(h,l),R=curve(o,n);
+       const edge=(a,b,i)=>curve(a,b).map((pt,j)=>p.curve && (j===1||j===2)?pointMix(pt,p.curve[i][j],leaf**3):pt);
+       const L=edge(h,l,0),R=edge(o,n,1);
        c.beginPath();c.moveTo(...h);c.bezierCurveTo(...L[1],...L[2],...l);
        for(const pt of [j,t,k,n])c.lineTo(...pt);
        c.bezierCurveTo(...R[2],...R[1],...o);c.closePath();
-       c.globalAlpha=opacity*(.94-.43*leaf);
+       c.globalAlpha=opacity*leaf*(.94-.43*leaf);
        c.fillStyle=grad(l,h,tint,dusk);c.fill();c.strokeStyle=tint;c.lineWidth=.89;c.stroke();
        c.globalAlpha=opacity*leaf*.39;
        c.beginPath();
@@ -153,19 +214,19 @@
        const n=(px-crest)/unit;
        return fade*amp*(.21*Math.cos(n*4+1.8*z+.73)-1.13*Math.exp(-n*n*2.46)+.1*Math.sin(n*5-z*2))*(1-z*.67);
      }
-     const left=Math.max(0,x-W*.66),right=Math.min(W,x+W*.59);
+     const left=Math.max(0,x-W*.57),right=Math.min(W,x+W*.53);
      const line=c.createLinearGradient(left,0,right,0);
      line.addColorStop(0,tint+'00');line.addColorStop(.37,aqua+(W<636?'95':'2d'));line.addColorStop(.69,tint);line.addColorStop(1,aqua);
      c.save();c.lineWidth=.85;c.strokeStyle=line;c.fillStyle=line;
-     const depth=Math.max(59,Math.min(124,W*.14)),step=Math.max(3.5,(right-left)/152);
-     for(let i=0;i<=23;i++){
-       const z=i/23;
+     const depth=Math.max(59,Math.min(124,W*.14)),step=Math.max(4,(right-left)/88),rows=W<=700?9:13;
+     for(let i=0;i<=rows;i++){
+       const z=i/rows;
        c.beginPath();c.globalAlpha=fade*(1-z)*.88;
        let col=0;
        for(let px=left;px<right+step;px+=step){
          const y=base+height(px,z)+depth*(.51*z+.49*z*z)+Math.sin(z*8+px*.014-progress*3.4)*z*10;
          c.lineTo(px,y);
-         if(i%2===0&&col++%2===0)c.fillRect(px,y,1.37,1.37);
+         if(i%2===0&&col++%3===0)c.fillRect(px,y,1.37,1.37);
        }
        c.globalAlpha=fade*(1-z)*(.3+.32*((Math.cos(i*.43)+1)*.5)**3);c.stroke();
      }
@@ -184,31 +245,109 @@
      c.restore();
      return [water,Math.atan2(height(x+len*.18,0)-height(x-len*.18,0),len*.36)];
    }
-   function boatTrip(other,port,t,short,leaving=false){
-     const near=other.air>.5,phone=W<=635;
-     const distance=port.x-other.x;
-     const q=leaving?1-(1-t)**1.79*(1+.82*t):1-(1-t)**2.28*(1+.22*t);
-     const fold=between(t,0,leaving?.665:short?.47:.53),landing=between(t,leaving?.57:.445,.997);
-     const size=mix(Math.min(port.w,Math.max(W*.203,106)),port.w,landing);
-     const base=port.y+port.w*.226+(phone?-6:9)*(1-landing);
-     const x=mix(other.x,port.x,q)+Math.sin(Math.PI*t)*(phone&&other.x>port.x?.188*W:near&&Math.abs(distance)<.245*W?-.077*W:0);
-     const wet=between(t,leaving?.438:.174,leaving?.711:.5)*(1-between(t,leaving?.77:.676,.977));
-     const [wave,slope]=swell(x,base,size,t,wet);
-     const roll=.42*slope+.069*Math.sin((t-.53)*7)*wet;
-     const hullPose={...port,pts:sail(size,roll),w:size};
-     // The small boat is already folded. Carry it to the water at its original scale.
-     if (other.boat===1 && !leaving) {
-       const progress=between(t,0,.58);
-       const width=mix(other.w,size,progress);
-       const y=mix(other.y,base-size*.226+wave,progress)-Math.min(32,W*.032)*Math.sin(Math.PI*progress);
-       return {...port,x,y,w:width,pts:sail(width,roll)};
+   // Work and About share an actual boat. Keep its folds intact as it
+   // changes scale between the desktop and the drawing.
+   function deskTrip(a,b,t) {
+     const q=between(t,0,1), arch=4*q*(1-q);
+     const width=mix(a.w,b.w,q), x=mix(a.x,b.x,q);
+     const arriving=view==='work', port=arriving?b:a;
+     const u=arriving?t:1-t;
+     const wet=between(u,.17,.52)*(1-between(u,.61,.98));
+     const [wave,slope]=swell(x,port.y+port.w*.22,width,u,wet);
+     return {...b,w:width,x,y:mix(a.y,b.y,q)-Math.min(55,W*.076)*arch+wave*.52,
+       pts:sail(width,arch*.065+.34*slope)};
+   }
+   function boatTrip(a,b,t) {
+     const boarding=!!b.boat, port=boarding?b:a, other=boarding?a:b;
+     const mobile=port.x<W*.61, air=!!other.air;
+     const right=Math.max(0, W-other.x-.39*other.w-5);
+     const run=Math.min(right,W*.108,150);
+     const unit=Math.max(56,Math.min(150,W*.15));
+     // Use separate takeoff and landing curves. Reversing the landing left
+     // the plane flying tail first and the boat nearly still at the start.
+     const u=boarding?t:1-t;
+     const breadth=between(u,mobile?.43:.31,1);
+     const width=mix(Math.min(port.w,unit*1.38),port.w,breadth);
+     const water=port.y+port.w*.224;
+     const lift=Math.min(air ? 41 : 63,Math.max(0,other.y-navH-27),W*.077);
+     let x,y,fold,tilt;
+     if(boarding) {
+       const drift=between(t,mobile ? .36 : air ? .25 : .015,1);
+       const ascent=air ? 5.8*t*(1-t)**2 : Math.sin(t*Math.PI);
+       x=mix(other.x,port.x,drift)+run*ascent;
+       // On narrow screens clear the project copy down its outside edge.
+       const fall=between(t,air?.13:0,.69);
+       y=mix(other.y,water-width*.224,fall)-lift*ascent;
+       fold=clamp((t-.065)/.55);
+       tilt=-.41+fold*.92;
+     } else {
+       const q=between(t,0,1), pull=4*q*(1-q);
+       const liftOff=between(t,.035,.99);
+       // The bow lifts first. The wake stays behind as the creases open.
+       const bend=mobile ? (air ? .036 : .105)*W : air ? -W*.064 : 0;
+       x=mix(port.x,other.x,q)+bend*pull;
+       y=mix(water-width*.224,other.y,liftOff)-lift*Math.sin(Math.PI*t);
+       fold=clamp((t-.09)/.82);
+       tilt=.46-.85*fold;
      }
-     const bend=.735*4*fold*(1-fold),unfold=between(t,0,leaving?.635:.53);
-     const pose=shape(other,hullPose,fold,bend,Math.max(78,W*.157));
-     const loft=Math.min(67,W*(near?.023:.062));
-     pose.x=x;
-     pose.y=mix(other.y,base-size*.226+wave,unfold)-loft*Math.sin(Math.PI*unfold);
-     return pose;
+     const wet=boarding ? between(t,.36,.62)*(1-between(t,.72,.99)) :
+       between(t,0,.12)*(1-between(t,.16,.5));
+     const [wave,slope]=swell(x,water,width,u,wet);
+     const roll=.35*slope+.075*Math.sin((u-.6)*8)*wet;
+     const hull={...port,pts:sail(width,roll),w:width};
+     const p=boarding ? turn(other,hull,fold,unit,tilt) : turn(hull,other,fold,unit,tilt);
+     p.x=x;
+     p.y=y+wave*(boarding?between(t,.52,.68):1-between(t,.06,.25));
+     return p;
+   }
+   // A large screen puts the spine on the left. The mobile book sits above
+   // the plane, and the desk is underneath it. Use the measured landmarks.
+   function leafTrip(a,b,t) {
+     const leaving=!!a.air, windowTrip=view==='me'||active.from==='me';
+     const stacked=active.stacked;
+     const reach=Math.min(W*.088,116);
+     const headroom=Math.max(0,Math.min(a.y,b.y)-navH-24);
+     const extent=Math.min(134,Math.max(51,W*.139));
+     let x,y,fold,tilt;
+     if(leaving) {
+       const run=Math.min(reach,Math.max(0,W-a.x-.37*a.w-4));
+       const across=between(t,stacked && b.x>a.x ? 0 : .205,1);
+       const sweep=Math.sin(Math.PI*t);
+       const lift=Math.min(stacked?46:78,headroom);
+       // The nose gains ground while the wing opens; only the page drifts back.
+       x=mix(a.x,b.x,across)+run*5*t*(1-t)**2;
+       y=mix(a.y,b.y,between(t,0,1))-lift*sweep;
+       if(stacked && b.y<a.y) y=mix(a.y,b.y,1-(1-t)**1.8)-lift*.46*sweep;
+       fold=clamp(t/(stacked ? .93 : .84));
+       tilt=-.48+.9*t;
+     } else if(active.toWindow) {
+       // On a phone the window is a full paragraph below the book. Drift
+       // across during the descent, then fly the last stretch nose first.
+       const reachRight=.048*W*Math.sin(Math.PI*between(t,0,.46));
+       const curlLeft=.089*W*Math.sin(Math.PI*between(t,.46,1));
+       x=mix(a.x,b.x,between(t,.14,.82))+reachRight-curlLeft;
+       y=mix(a.y,b.y,between(t,0,.85))+.052*W*Math.sin(Math.PI*between(t,.48,1));
+       fold=clamp((t-.19)/.72);
+       tilt=.52*Math.sin(Math.PI*t);
+     } else if(stacked && windowTrip && b.x<a.x && b.y>a.y) {
+       // Fall as paper along the margin, curl under the window, then lift the nose.
+       const q=between(t,.33,.73);
+       x=mix(a.x,b.x,q)+.095*W*Math.sin(2*Math.PI*t);
+       y=mix(a.y,b.y,between(t,0,.78))+.056*W*Math.sin(Math.PI*between(t,.42,1));
+       fold=clamp((t-.35)/.65);
+       tilt=.6*Math.sin(Math.PI*t);
+     } else {
+       const q=between(t,0,1), lift=Math.min(stacked?32:157,stacked?headroom:Math.max(0,(a.y+b.y)*.5-navH-66));
+       x=mix(a.x,b.x,q);
+       y=mix(a.y,b.y,q)-lift*Math.sin(Math.PI*t);
+       if(stacked && b.y>a.y) {
+         // Stay beside the large mobile headline, then rise into level flight.
+         y=mix(a.y,b.y,between(t,0,.79))+Math.min(24,.046*W)*Math.sin(Math.PI*between(t,.31,1));
+       }
+       fold=clamp((t-.035)/.89);
+       tilt=.48-.96*t;
+     }
+     return {...turn(a,b,fold,extent,tilt),x,y};
    }
    // The window is behind the home plane. Let the near plane pass the viewer,
    // then pick up the same heading in the distance. Never mirror the drawing.
@@ -233,17 +372,13 @@
      paintPose(p,1-between(t,.92,1));
      return p;
    }
-   function plainTrip(a,b,t,quick){
+   function plainTrip(a,b,t){
      const q=1-(1-t)**2*(1+1.18*t);
-     const sign=a.x>b.x?-1:1;
      const r=between(t,0,1);
-     const p=shape(a,b,r,(quick?.18:.52)*4*r*(1-r),Math.min(112,Math.max(63,W*.115)));
-     if(!quick&&(a.air>.5||b.air>.5))p.air+=clamp(1-p.air-p.leaf)*.65;
+     const p=shape(a,b,r,.18*4*r*(1-r),Math.min(112,Math.max(63,W*.115)));
      p.x=mix(a.x,b.x,q);
-     const lift=Math.max(0,Math.min(a.leaf && b.air ? 160 : 57,W*.115,Math.max(a.y,b.y)-navH-57));
+     const lift=Math.max(0,Math.min(57,W*.115,Math.max(a.y,b.y)-navH-57));
      p.y=mix(a.y,b.y,q)-4*q*(1-q)*lift;
-     if(a.air>.5&&sign<0&&!quick)p.x+=Math.sin(Math.PI*between(t,0,.54))*Math.min(55,W*.057);
-     if(b.air>.5&&sign<0&&!quick)p.x-=Math.sin(Math.PI*between(t,.48,1))*Math.min(49,W*.05);
      return p;
    }
 
@@ -260,64 +395,99 @@
   }
 
 
-  function enter(previous,node,dest,short) {
+  function enter(previous,node,dest) {
     const {from,pose:start,interrupted} = previous;
     const boarding = view === 'work';
+    const ferry = start.boat===1 && dest.boat===1;
+    const stacked = matchMedia('(max-width: 800px)').matches;
     const leaving = from === 'work' && !interrupted;
     const flying = start.air > .999 && dest.air > .999;
     const quick = interrupted || start.bookmark > .5 || dest.bookmark > .5;
-    const span = interrupted ? 310 : flying ? (view==='me' ? 500 : 390) :
-      boarding ? (short ? 640 : 740) : leaving ? (short ? 500 : 585) :
-      quick ? 345 : short ? 360 : 445;
+    const toWindow = !quick && from==='notes' && view==='me' &&
+      dest.y>start.y && matchMedia('(max-width: 685px)').matches;
+    const span = toWindow ? 630 : interrupted ? 310 : flying ? (view==='me' ? 500 : 390) :
+      quick ? 345 : ferry ? 490 : boarding ? 610 : leaving ? 550 :
+      Math.abs(start.x-dest.x)>root.clientWidth*.33 ? 525 : 440;
     const bar = document.querySelector('.mast [aria-current]');
     const old = document.querySelector('.mast [data-section="' + section[from] + '"]');
     if (bar && old) root.style.setProperty('--nav-from', (old.offsetLeft-bar.offsetLeft)+'px');
     prepare(start,dest);
-    const trip = active = {node, opacity:node.style.opacity, pose:start, motion:[]};
+    const trip = active = {node,from,stacked,toWindow,viewport:innerWidth,opacity:node.style.opacity,pose:start,motion:[]};
     const animate = (selector,frames,length,delay=0) => {
-      const part = document.querySelector(selector);
+      const part = document.querySelector('#main ' + selector);
       if (part) trip.motion.push(part.animate(frames,{
-        duration:length,delay,fill:'backwards',easing:'cubic-bezier(.2,.75,.24,1)'
+        duration:length,delay,fill:'backwards',easing:toWindow?'ease-in-out':'cubic-bezier(.2,.75,.24,1)'
       }));
     };
     root.dataset.sailing = view;
     node.style.opacity = 0;
     // The old copy recedes first. Reveal the next title once, after the moving
     // leaf clears it. Apply this before the new DOM is ever painted.
-    const intro = {home:'.sky .wrap', me:'.bio-intro', work:'.project-intro',
+    const intro = {home:'.sky .wrap', me:'.bio-intro', work:'.project-intro:not([hidden])',
       notes:'.foreword h1',read:'.article-head h1',plain:'.shelf h1'}[view];
-    if (intro) animate(intro,[{opacity:0},{opacity:1}],105,
-      interrupted ? 32 : from==='notes' ? 113 : 68);
-    if (view==='notes' && from==='work') {
-      animate('.catalog .results',[{opacity:0},{opacity:1}],120,interrupted ? 45 : 145);
+    // Keep the landing corridor clear. A stacked boat crosses the featured
+    // article; on a wide screen a loose leaf crosses the search field.
+    const fromBook=from==='notes' && !quick;
+    const lowBoat=(boarding ? dest : start).x<W*.61;
+    const delay = interrupted ? 32 : flying ? 68 :
+      fromBook && !stacked ? span*.46 : fromBook && view==='me' ? span*.44 :
+      fromBook && view==='home' ? span*.39 :
+      boarding && lowBoat && !ferry ? span*.39 : 105;
+    if (toWindow) {
+      // Reveal the introduction behind the falling page, leaving the
+      // contact lines clear until the fold has passed their position.
+      const fadeIn=[{opacity:0},{opacity:1}];
+      animate(intro,fadeIn,195,span*.28);
+      animate(intro+' > p',fadeIn,175,span*.43);
+      animate(intro+' > p + p',fadeIn,175,span*.51);
+      animate(intro+' .contacts',fadeIn,170,span*.64);
+    } else if (boarding && lowBoat && !ferry && !quick) {
+      // The heading is clear earlier than the copy below it on a phone.
+      animate(intro,[{opacity:0},{opacity:1}],140,112);
+      animate(intro+' .contribution',[{opacity:0},{opacity:1}],130,delay);
+    } else if (intro) {
+      animate(intro,[{opacity:0},{opacity:1}],flying?105:142,delay);
+    }
+    if (view==='home' && !quick && (!flying || stacked)) {
+      animate('.feature',[{opacity:0},{opacity:1}],150,leaving && lowBoat ? span*.42 : 110);
+    }
+    if (view==='notes') {
+      const longRise=stacked && (leaving || from==='me');
+      const clear=stacked ? (longRise ? .53 : .26) : .66;
+      animate('.catalog',[{opacity:0},{opacity:1}],130,quick?55:span*clear);
+      animate('.foreword .topics',[{opacity:0},{opacity:1}],125,quick?50:span*(longRise ? .65 : .28));
     }
     // The page is already usable while its drawing resolves around the paper.
     if (boarding) {
+      animate('.workshop',[{opacity:0},{opacity:1}],145,Math.min(delay,136));
       animate('.blueprint',[{opacity:0},{opacity:.1,offset:.28},{opacity:1}],span*.62,span*.38);
       animate('.blueprint .projection',[{transform:'translateY(17px)',opacity:0},{transform:'none',opacity:.76}],span*.44,span*.56);
       animate('.blueprint .construction',[{opacity:0},{opacity:.95},{opacity:.62}],span*.34,span*.66);
     } else if (view === 'notes') {
-      animate('.pocket .printed',[{transform:'translateY(7px)',opacity:.1},{transform:'none',opacity:1}],245);
+      animate('.pocket',[{opacity:0},{opacity:1}],185,50);
       animate('.pocket .thread',[{transform:'translate(6px,-10px)',opacity:.15},{transform:'none',opacity:1}],210,85);
     }
     const began = performance.now(), top = scrollY;
     let last = began, elapsed = 0;
     function frame(now) {
       try {
-        // Keep the folds visible after a slow first paint, without replaying a stalled animation.
-        elapsed += Math.min(36,Math.max(0,now-last));
+        // The first composite can miss several frames. Keep the crease and
+        // handoff visible, but discard a stale trip after a long suspension.
+        const gap = Math.max(0,now-last);
+        elapsed += Math.min(gap,36) + Math.min(span*.08,Math.max(0,gap-36)*.2);
         last = now;
         const t = clamp(elapsed/span);
-        if (reduced.matches || document.hidden || t >= 1 || now-began>span+420 || Math.abs(root.clientWidth-W)>2 ||
+        if (reduced.matches || document.hidden || t >= 1 || now-began>span+850 || Math.abs(innerWidth-trip.viewport)>2 ||
             Math.abs(scrollY-top)>4) return finish();
         c.clearRect(0,0,W,H);
         if (flying) {
           trip.pose = flyForward(start,dest,t);
           if (t>.92) node.style.opacity = between(t,.92,1);
         } else {
-          const pose = boarding ? boatTrip(start,dest,t,short) :
-            leaving ? boatTrip(dest,start,(1-t)**1.45,short,true) :
-            plainTrip(start,dest,t,quick);
+          const pose = quick ? plainTrip(start,dest,t) :
+            ferry ? deskTrip(start,dest,t) :
+            boarding || leaving ? boatTrip(start,dest,t) :
+            leafTrip(start,dest,t);
           const fade = between(t,boarding ? .905 : .92,1);
           if (fade) node.style.opacity=fade;
           trip.pose=pose;
@@ -331,22 +501,22 @@
 
   // Keep the mast, palette, event loop and canvas in the same document. Save a
   // pose only when the user actually moves to another prepared page.
-  function take() {
+  function take(next) {
     view=root.dataset.vista;
     const deskBoat=view==='me' && document.querySelector('#main .desk-boat[data-departing]');
-    const node=deskBoat ? deskBoat.querySelector('.desk-hull') : target();
+    const node=active?.node || (deskBoat ? deskBoat.querySelector('.desk-hull') : target(next));
     const pose=active?.pose || measure(node);
     const result={from:view,pose,interrupted:!!active};
     finish();
     if (node && pose) (deskBoat || node).style.opacity='0';
     return result;
   }
-  function show(previous,short) {
+  function show(previous) {
     view=root.dataset.vista;
-    const node=target(), dest=measure(node);
+    const node=target(previous?.from), dest=measure(node);
     if (!previous?.pose || !dest || reduced.matches || document.hidden ||
         (previous.from===view && !previous.interrupted)) return;
-    try { enter(previous,node,dest,short); }
+    try { enter(previous,node,dest); }
     catch { finish(); }
   }
   function interrupt(event) {
